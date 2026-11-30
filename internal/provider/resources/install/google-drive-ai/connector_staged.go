@@ -59,7 +59,7 @@ func (*GoogleDriveConnectorStaged) Schema(_ context.Context, _ resource.SchemaRe
 
 Use the read-only ` + "`connector_service_name`" + `, ` + "`connector_service_account`" + ` and ` + "`region`" + ` attributes to deploy the connector's Cloud Run service and its service account. Once the connector is deployed, create a ` + "`p0_google_drive_connector`" + ` resource with the same ` + "`project_id`" + ` to complete the installation.
 
-**Prerequisite:** the GCP Service Account Creator (` + "`p0_gcp_service_account_creator`" + `) must be installed for the same project.
+**Prerequisite:** the GCP service account creator (` + "`p0_gcp_service_account_creator`" + `) must be installed for the same project.
 
 **Note:** This integration is currently in beta.
 
@@ -67,7 +67,7 @@ For the full install steps, see [Google Drive](https://docs.p0.dev/integrations/
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: `The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP Service Account Creator must be installed for it.`,
+				MarkdownDescription: `The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP service account creator must be installed for it.`,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(installgcp.GcpProjectIdRegex, "GCP project IDs should consist only of alphanumeric characters and hyphens"),
 				},

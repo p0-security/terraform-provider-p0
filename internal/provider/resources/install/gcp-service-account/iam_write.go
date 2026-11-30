@@ -57,15 +57,15 @@ func (*GcpServiceAccountIamWrite) Metadata(_ context.Context, req resource.Metad
 
 func (*GcpServiceAccountIamWrite) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A GCP Service Account Creator installation for a Google Cloud project.
+		MarkdownDescription: `A GCP service account creator installation for a Google Cloud project.
 
-Installing the GCP Service Account Creator lets P0 create a short-lived service account in this project for each agentic session, so that integrations such as Google Drive (` + "`p0_google_drive_connector`" + `) can grant access to it.
+Installing the GCP service account creator lets P0 create a short-lived service account in this project for each agentic session, so that integrations such as Google Drive (` + "`p0_google_drive_connector`" + `) can grant access to it.
 
 **Important:** Before creating this resource you must stage the installation with ` + "`p0_gcp_service_account_creator_staged`" + ` and deploy the connector's Cloud Run service. Creating this resource verifies that P0 can reach the connector.
 
 **Note:** This integration is currently in beta.
 
-For the full install steps, see [GCP Service Account Creator](https://docs.p0.dev/integrations/resource-integrations/gcp-service-account-creator).`,
+For the full install steps, see [GCP service account creator](https://docs.p0.dev/integrations/resource-integrations/gcp-service-account-creator).`,
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{
 				Required:            true,

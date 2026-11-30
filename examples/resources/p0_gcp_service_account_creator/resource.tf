@@ -1,4 +1,4 @@
-# Installs the GCP Service Account Creator, which lets P0 create a short-lived
+# Installs the GCP service account creator, which lets P0 create a short-lived
 # service account for each agentic session in this project.
 # Full chain: p0_gcp -> p0_gcp_iam_write -> p0_gcp_wif_identity (same project) ->
 # p0_gcp_service_account_creator_staged -> Cloud Run connector ->

@@ -55,7 +55,7 @@ func (*GcpServiceAccountIamWriteStaged) Metadata(_ context.Context, req resource
 
 func (*GcpServiceAccountIamWriteStaged) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A staged GCP Service Account Creator installation for a Google Cloud project. Staging generates the identifiers needed to deploy P0's service account connector in that project.
+		MarkdownDescription: `A staged GCP service account creator installation for a Google Cloud project. Staging generates the identifiers needed to deploy P0's service account connector in that project.
 
 Use the read-only ` + "`connector_service_name`" + `, ` + "`connector_service_account`" + ` and ` + "`region`" + ` attributes to deploy the connector's Cloud Run service, its service account, and the custom role it holds. Once the connector is deployed, create a ` + "`p0_gcp_service_account_creator`" + ` resource with the same ` + "`project_id`" + ` to complete the installation.
 
@@ -63,7 +63,7 @@ Use the read-only ` + "`connector_service_name`" + `, ` + "`connector_service_ac
 
 **Note:** This integration is currently in beta.
 
-For the full install steps, see [GCP Service Account Creator](https://docs.p0.dev/integrations/resource-integrations/gcp-service-account-creator).`,
+For the full install steps, see [GCP service account creator](https://docs.p0.dev/integrations/resource-integrations/gcp-service-account-creator).`,
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{
 				Required:            true,

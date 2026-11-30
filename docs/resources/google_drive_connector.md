@@ -109,7 +109,7 @@ output "google_drive_connector_service_account" {
 
 ### Required
 
-- `project_id` (String) The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP Service Account Creator must be installed for it.
+- `project_id` (String) The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP service account creator must be installed for it.
 
 ### Read-Only
 
