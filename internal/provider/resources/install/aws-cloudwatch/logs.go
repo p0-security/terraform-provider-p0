@@ -30,7 +30,7 @@ func (*Logs) Metadata(_ context.Context, req resource.MetadataRequest, resp *res
 
 func (*Logs) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `An AWS CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
+		MarkdownDescription: `An Amazon CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
 
 **Important:** Before creating this resource you must stage the log source with ` + "`p0_aws_cloudwatch_logs_staged`" + `, and deploy the following in the staged account and region, with the names and policies that staging returns:
 

@@ -3,7 +3,7 @@
 page_title: "p0_jira_ai_connector_staged Resource - p0"
 subcategory: ""
 description: |-
-  A staged Jira connector installation, for Jira agent access. Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
+  A staged Jira connector installation, for Jira (AI). Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
   Use hosting to deploy P0's Jira connector: a Cloud Run service that runs as hosting.connector_service_account. Once the connector is deployed, create a p0_jira_ai_connector resource with the same id and hosting to complete the installation, then add each Jira site it reaches with p0_jira_ai_site.
   Where a connector runs can't change once it is staged, so changing id or hosting replaces the connector.
   A connector that already exists in P0, such as one added in the P0 app, isn't staged again: the apply fails, and says to import it with terraform import. Staging it again would return an installed connector to its staged state.
@@ -13,7 +13,7 @@ description: |-
 
 # p0_jira_ai_connector_staged (Resource)
 
-A staged Jira connector installation, for Jira agent access. Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
+A staged Jira connector installation, for Jira (AI). Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
 
 Use `hosting` to deploy P0's Jira connector: a Cloud Run service that runs as `hosting.connector_service_account`. Once the connector is deployed, create a `p0_jira_ai_connector` resource with the same `id` and `hosting` to complete the installation, then add each Jira site it reaches with `p0_jira_ai_site`.
 

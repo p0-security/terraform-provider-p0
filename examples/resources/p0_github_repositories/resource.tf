@@ -1,6 +1,6 @@
-# Installs GitHub Repositories for the GitHub organization my-github-org, with
-# P0's GitHub Repositories connector on AWS Lambda and the GitHub App's private
-# key in AWS Secrets Manager. GitHub Repositories supports only AWS for now.
+# Installs GitHub repositories for the GitHub organization my-github-org, with
+# P0's GitHub repositories connector on AWS Lambda and the GitHub App's private
+# key in AWS Secrets Manager. The integration supports only AWS for now.
 #
 # Before you apply this, create the organization's GitHub App, store its private
 # key in Secrets Manager as github/my-github-org/private-key, and install
@@ -27,7 +27,7 @@
 # customer-managed KMS key, which a secret in another account needs, add
 # --kms-key-id with the key's ARN to create-secret.
 #
-# The connector's Terraform is what P0's GitHub Repositories installer generates
+# The connector's Terraform is what P0's GitHub repositories installer generates
 # for the organization, with p0_github_repositories in place of its output. Copy
 # it from the installer, which pins the current connector image.
 
@@ -49,7 +49,7 @@ terraform {
   }
 }
 
-# P0's GitHub Repositories connector for my-github-org, on AWS Lambda.
+# P0's GitHub repositories connector for my-github-org, on AWS Lambda.
 #
 # Applying this copies P0's connector image from Docker Hub into an ECR
 # repository, which Lambda requires. Run terraform where Docker and the AWS CLI
@@ -297,7 +297,7 @@ resource "aws_iam_role_policy" "p0_github_repositories_my_github_org_invoke" {
   })
 }
 
-# Installs GitHub Repositories for the organization. Creating it has P0 check
+# Installs GitHub repositories for the organization. Creating it has P0 check
 # the install through the connector, so it waits until P0 can invoke the
 # connector and the connector can read the key. IAM changes can take a few
 # seconds to take effect, so if the first check is denied access, apply again.

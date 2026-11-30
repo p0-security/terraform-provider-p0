@@ -1,4 +1,4 @@
-# Installs an AWS CloudWatch Logs log source: P0's connector in one AWS account
+# Installs an Amazon CloudWatch Logs log source: P0's connector in one AWS account
 # and region, which reads CloudTrail and RDS logs from CloudWatch Logs so that
 # Access Logs can show what each request's access was used for. The connector
 # is a Lambda function outside any VPC. P0 invokes it through a role of its own,

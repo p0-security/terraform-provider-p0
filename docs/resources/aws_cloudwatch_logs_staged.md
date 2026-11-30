@@ -3,14 +3,14 @@
 page_title: "p0_aws_cloudwatch_logs_staged Resource - p0"
 subcategory: ""
 description: |-
-  A staged AWS CloudWatch Logs log source: one AWS account and region whose CloudTrail and RDS logs P0 reads from CloudWatch Logs, so that Access Logs can show what each request's access was used for.
+  A staged Amazon CloudWatch Logs log source: one AWS account and region whose CloudTrail and RDS logs P0 reads from CloudWatch Logs, so that Access Logs can show what each request's access was used for.
   Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's name, the role P0 invokes it with and that role's trust policy, and the connector's read policy. Deploy the connector with them, then create a p0_aws_cloudwatch_logs resource with the same id to complete the installation. See the p0_aws_cloudwatch_logs example for the whole chain.
   Note: Access Logs is in beta. P0 offers this resource only to organizations that have Access Logs turned on.
 ---
 
 # p0_aws_cloudwatch_logs_staged (Resource)
 
-A staged AWS CloudWatch Logs log source: one AWS account and region whose CloudTrail and RDS logs P0 reads from CloudWatch Logs, so that Access Logs can show what each request's access was used for.
+A staged Amazon CloudWatch Logs log source: one AWS account and region whose CloudTrail and RDS logs P0 reads from CloudWatch Logs, so that Access Logs can show what each request's access was used for.
 
 Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's name, the role P0 invokes it with and that role's trust policy, and the connector's read policy. Deploy the connector with them, then create a `p0_aws_cloudwatch_logs` resource with the same `id` to complete the installation. See the `p0_aws_cloudwatch_logs` example for the whole chain.
 

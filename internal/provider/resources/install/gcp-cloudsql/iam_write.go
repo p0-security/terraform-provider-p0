@@ -61,9 +61,9 @@ func (*GcpCloudSqlIamWrite) Metadata(_ context.Context, req resource.MetadataReq
 
 func (*GcpCloudSqlIamWrite) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A GCP CloudSQL installation.
+		MarkdownDescription: `A Google Cloud SQL installation.
 
-Installing GCP CloudSQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
+Installing Google Cloud SQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
 
 **Important:** Before creating this resource you must stage the installation with ` + "`p0_gcp_cloudsql_staged`" + ` and deploy the connector's Cloud Run service. Creating this resource verifies that the connector is reachable.
 

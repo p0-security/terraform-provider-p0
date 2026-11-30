@@ -19,12 +19,12 @@ import (
 	logsource "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/log-source"
 )
 
-// The AWS CloudWatch Logs log source, as the app defines it in
+// The Amazon CloudWatch Logs log source, as the app defines it in
 // packages/integrations/aws-cloudwatch/shared/src/components.ts.
 const (
 	AwsCloudWatchKey = "aws-cloudwatch"
 	sourceComponent  = "source"
-	label            = "AWS CloudWatch Logs"
+	label            = "Amazon CloudWatch Logs"
 )
 
 // The options of the app's `cloudtrail` select. The cloudtrail block's coverage
