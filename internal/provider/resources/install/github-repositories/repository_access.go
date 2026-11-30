@@ -69,17 +69,17 @@ func (*RepositoryAccess) Metadata(_ context.Context, req resource.MetadataReques
 
 func (*RepositoryAccess) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A GitHub Repositories installation for one GitHub organization.
+		MarkdownDescription: `A GitHub repositories installation for one GitHub organization.
 
-Installing GitHub Repositories lets P0 grant your organization's members just-in-time roles on its repositories. P0 acts through a GitHub App that you create and install on the organization, and through a connector that you deploy in your own AWS account. The App's private key stays in your secret manager, and only the connector reads it. Each organization needs its own App and its own connector.
+Installing the GitHub repositories integration lets P0 grant your organization's members just-in-time roles on its repositories. P0 acts through a GitHub App that you create and install on the organization, and through a connector that you deploy in your own AWS account. The App's private key stays in your secret manager, and only the connector reads it. Each organization needs its own App and its own connector.
 
-GitHub Repositories supports only AWS for now: the connector runs on AWS Lambda, and the App's private key is stored in AWS Secrets Manager.
+The GitHub repositories integration supports only AWS for now: the connector runs on AWS Lambda, and the App's private key is stored in AWS Secrets Manager.
 
 **Important:** Create the App and store its private key before you apply this resource, and deploy the connector first: in an earlier apply, or in the same one with this resource depending on the connector's access grants, as the example does. Creating this resource has P0 check the install through the connector: that P0 can invoke the connector, that the connector can read the private key, and that the App is installed on the organization with the permissions it needs. If a check fails, the apply fails with P0's message.
 
 Changing ` + "`vault`" + `, ` + "`hosting`" + ` or ` + "`private_key_secret_name`" + ` replaces the installation. To rotate the private key, add a new version to the same secret, which needs no change here. Changing ` + "`app_id`" + ` updates the installation in place, and P0 checks the install again. If the check fails, the apply fails, and an installed organization keeps its current App. An installation that P0 hasn't finished, such as one imported before its checks passed, plans an update, and applying it finishes the install.
 
-P0 checks where the connector runs, and the secret's name, when it creates the installation, and so does a plan. ` + "`hosting.connector_name`" + ` has 2 to 64 characters: lowercase letters, digits and single hyphens, starting with a letter and ending with a letter or digit. ` + "`private_key_secret_name`" + ` is the secret's name, not its ARN, and can't end in a hyphen and six letters or digits, like ` + "`-AbCdEf`" + `. The connector and the secret must be in commercial AWS regions: GitHub Repositories doesn't support AWS GovCloud, China, ISO or European Sovereign Cloud regions yet.
+P0 checks where the connector runs, and the secret's name, when it creates the installation, and so does a plan. ` + "`hosting.connector_name`" + ` has 2 to 64 characters: lowercase letters, digits and single hyphens, starting with a letter and ending with a letter or digit. ` + "`private_key_secret_name`" + ` is the secret's name, not its ARN, and can't end in a hyphen and six letters or digits, like ` + "`-AbCdEf`" + `. The connector and the secret must be in commercial AWS regions: the GitHub repositories integration doesn't support AWS GovCloud, China, ISO or European Sovereign Cloud regions yet.
 
 **Prerequisites:**
 
@@ -91,7 +91,7 @@ P0 checks where the connector runs, and the secret's name, when it creates the i
 
   **Warning:** Administration: write lets the App change roles on, and administer, every repository it is installed on. Select only the repositories P0 should manage.
 
-- P0's GitHub Repositories connector on AWS Lambda, from the image ` + "`p0security/p0-connector-github-repositories`" + `. Lambda runs images only from Amazon ECR, so copy the image from Docker Hub into ECR first. P0's GitHub Repositories installer generates Terraform that deploys the connector with its image pinned, as in the example.
+- P0's GitHub repositories connector on AWS Lambda, from the image ` + "`p0security/p0-connector-github-repositories`" + `. Lambda runs images only from Amazon ECR, so copy the image from Docker Hub into ECR first. P0's GitHub repositories installer generates Terraform that deploys the connector with its image pinned, as in the example.
 
   Grant the connector's execution role read access to the private key secret alone, never through a wildcard that matches other secrets, or at the account level. P0 names the secret in each call, so any other secret the connector can read is one a call could point it at.
 
@@ -101,7 +101,7 @@ P0 checks where the connector runs, and the secret's name, when it creates the i
 
 **Note:** This integration is in beta.
 
-For the full install steps, see [GitHub Repositories](https://docs.p0.dev/integrations/resource-integrations/github-repositories).`,
+For the full install steps, see [GitHub repositories](https://docs.p0.dev/integrations/resource-integrations/github-repositories).`,
 		Attributes: map[string]schema.Attribute{
 			"org": schema.StringAttribute{
 				Required:            true,

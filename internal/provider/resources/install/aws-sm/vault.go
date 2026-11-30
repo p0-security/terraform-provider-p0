@@ -58,7 +58,7 @@ func (*awsSmVault) Schema(_ context.Context, _ resource.SchemaRequest, resp *res
 	resp.Schema = schema.Schema{
 		MarkdownDescription: `An AWS Secrets Manager (preview) installation for an AWS account.
 
-Installing AWS Secrets Manager lets P0 use the account's Secrets Manager as a vault, such as for the private key of a GitHub Repositories installation (` + "`p0_github_repositories`" + `), whose ` + "`vault.account_id`" + ` names this account.
+Installing AWS Secrets Manager lets P0 use the account's Secrets Manager as a vault, such as for the private key of a GitHub repositories installation (` + "`p0_github_repositories`" + `), whose ` + "`vault.account_id`" + ` names this account.
 
 **Prerequisite:** the AWS integration (` + "`p0_aws_iam_write`" + `) must be installed for the same AWS account.
 

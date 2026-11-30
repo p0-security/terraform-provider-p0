@@ -3,8 +3,8 @@
 page_title: "p0_gcp_cloudsql Resource - p0"
 subcategory: ""
 description: |-
-  A GCP CloudSQL installation.
-  Installing GCP CloudSQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
+  A Google Cloud SQL installation.
+  Installing Google Cloud SQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
   Important: Before creating this resource you must stage the installation with p0_gcp_cloudsql_staged and deploy the connector's Cloud Run service. Creating this resource verifies that the connector is reachable.
   Note: This integration is currently in preview.
   For the full install steps, see Installing a Cloud SQL instance https://docs.p0.dev/integrations/resource-integrations/postgresql/installing-a-cloudsql-database.
@@ -12,9 +12,9 @@ description: |-
 
 # p0_gcp_cloudsql (Resource)
 
-A GCP CloudSQL installation.
+A Google Cloud SQL installation.
 
-Installing GCP CloudSQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
+Installing Google Cloud SQL allows P0 to manage just-in-time access to your CloudSQL (PostgreSQL) database instances (MySQL is not yet supported) using GCP IAM authentication.
 
 **Important:** Before creating this resource you must stage the installation with `p0_gcp_cloudsql_staged` and deploy the connector's Cloud Run service. Creating this resource verifies that the connector is reachable.
 
@@ -25,7 +25,7 @@ For the full install steps, see [Installing a Cloud SQL instance](https://docs.p
 ## Example Usage
 
 ```terraform
-# Installs GCP CloudSQL JIT access via GCP IAM auth (PostgreSQL only; MySQL
+# Installs Google Cloud SQL JIT access via GCP IAM auth (PostgreSQL only; MySQL
 # unsupported), reached through a Cloud Run connector with direct VPC access.
 # Full chain: p0_gcp -> p0_gcp_iam_write (staged role + grants, inline below) ->
 # Cloud Run connector -> p0_gcp_cloudsql_staged -> CloudSQL instance -> p0_gcp_cloudsql.

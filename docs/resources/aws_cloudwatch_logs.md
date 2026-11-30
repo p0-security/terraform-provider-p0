@@ -2,7 +2,7 @@
 page_title: "p0_aws_cloudwatch_logs Resource - p0"
 subcategory: ""
 description: |-
-  An AWS CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
+  An Amazon CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
   Important: Before creating this resource you must stage the log source with p0_aws_cloudwatch_logs_staged, and deploy the following in the staged account and region, with the names and policies that staging returns:
   The connector's Lambda function, named connector_name, from P0's pinned connector image copied into ECR. It runs outside any VPC.The connector's execution role, with execution_policy.P0's invoke role, named invoke_role_name, with invoke_trust_policy and a policy that allows lambda:InvokeFunction on the connector and nothing else.
   If cloudtrail is set, its trail must already deliver to the log group: creating this resource has P0 check, through the connector, that the log group holds a CloudTrail event from the last 24 hours and that the trail's coverage matches. P0 retries for about 15 seconds while new IAM roles and the function take effect, then the apply fails with P0's message. If the first apply is denied access, apply again.
@@ -12,7 +12,7 @@ description: |-
 
 # p0_aws_cloudwatch_logs (Resource)
 
-An AWS CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
+An Amazon CloudWatch Logs log source installation: one AWS account and region whose CloudTrail and RDS logs P0 reads, so that Access Logs can show what each request's access was used for.
 
 **Important:** Before creating this resource you must stage the log source with `p0_aws_cloudwatch_logs_staged`, and deploy the following in the staged account and region, with the names and policies that staging returns:
 
@@ -29,7 +29,7 @@ A log source that P0 hasn't finished installing, such as one imported before its
 ## Example Usage
 
 ```terraform
-# Installs an AWS CloudWatch Logs log source: P0's connector in one AWS account
+# Installs an Amazon CloudWatch Logs log source: P0's connector in one AWS account
 # and region, which reads CloudTrail and RDS logs from CloudWatch Logs so that
 # Access Logs can show what each request's access was used for. The connector
 # is a Lambda function outside any VPC. P0 invokes it through a role of its own,

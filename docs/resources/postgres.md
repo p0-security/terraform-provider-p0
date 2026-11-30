@@ -67,7 +67,7 @@ resource "p0_aws_iam_write" "example" {
   }
 }
 
-# Prerequisite: the VPC's AWS RDS integration must be installed first (see p0_aws_rds).
+# Prerequisite: the VPC's Amazon RDS integration must be installed first (see p0_aws_rds).
 # p0-rds-vpc grants P0's iam-write role the AWS permissions to manage RDS in this VPC.
 module "aws_rds_vpc" {
   source  = "p0-security/p0-rds-vpc/aws"

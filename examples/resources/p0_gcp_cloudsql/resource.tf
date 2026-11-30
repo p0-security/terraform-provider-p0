@@ -1,4 +1,4 @@
-# Installs GCP CloudSQL JIT access via GCP IAM auth (PostgreSQL only; MySQL
+# Installs Google Cloud SQL JIT access via GCP IAM auth (PostgreSQL only; MySQL
 # unsupported), reached through a Cloud Run connector with direct VPC access.
 # Full chain: p0_gcp -> p0_gcp_iam_write (staged role + grants, inline below) ->
 # Cloud Run connector -> p0_gcp_cloudsql_staged -> CloudSQL instance -> p0_gcp_cloudsql.

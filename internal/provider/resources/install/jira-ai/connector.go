@@ -32,7 +32,7 @@ func (*JiraAiConnector) Metadata(_ context.Context, req resource.MetadataRequest
 
 func (*JiraAiConnector) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A Jira connector installation, for Jira agent access.
+		MarkdownDescription: `A Jira connector installation, for Jira (AI).
 
 The connector is how P0 reaches your Jira Cloud sites. You deploy it in your own Google Cloud project, and one connector can serve several sites. It reads each site's admin client secret and agent account API keys from Google Secret Manager as its own service account, so P0 never holds them. Once it is installed, add each site with ` + "`p0_jira_ai_site`" + `.
 

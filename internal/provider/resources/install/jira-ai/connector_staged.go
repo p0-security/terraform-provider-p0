@@ -32,7 +32,7 @@ func (*JiraAiConnectorStaged) Metadata(_ context.Context, req resource.MetadataR
 
 func (*JiraAiConnectorStaged) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: `A staged Jira connector installation, for Jira agent access. Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
+		MarkdownDescription: `A staged Jira connector installation, for Jira (AI). Staging tells P0 where the connector will run, and P0 answers with the service account the connector must run as.
 
 Use ` + "`hosting`" + ` to deploy P0's Jira connector: a Cloud Run service that runs as ` + "`hosting.connector_service_account`" + `. Once the connector is deployed, create a ` + "`p0_jira_ai_connector`" + ` resource with the same ` + "`id`" + ` and ` + "`hosting`" + ` to complete the installation, then add each Jira site it reaches with ` + "`p0_jira_ai_site`" + `.
 
