@@ -5,7 +5,7 @@ subcategory: ""
 description: |-
   A staged Google Drive connector installation for a Google Cloud project. Staging generates the identifiers needed to deploy P0's Google Drive connector in that project.
   Use the read-only connector_service_name, connector_service_account and region attributes to deploy the connector's Cloud Run service and its service account. Once the connector is deployed, create a p0_google_drive_connector resource with the same project_id to complete the installation.
-  Prerequisite: the GCP Service Account Creator (p0_gcp_service_account_creator) must be installed for the same project.
+  Prerequisite: the GCP service account creator (p0_gcp_service_account_creator) must be installed for the same project.
   Note: This integration is currently in beta.
   For the full install steps, see Google Drive https://docs.p0.dev/integrations/resource-integrations/agentic-gateway/mcp-server/google-drive.
 ---
@@ -16,7 +16,7 @@ A staged Google Drive connector installation for a Google Cloud project. Staging
 
 Use the read-only `connector_service_name`, `connector_service_account` and `region` attributes to deploy the connector's Cloud Run service and its service account. Once the connector is deployed, create a `p0_google_drive_connector` resource with the same `project_id` to complete the installation.
 
-**Prerequisite:** the GCP Service Account Creator (`p0_gcp_service_account_creator`) must be installed for the same project.
+**Prerequisite:** the GCP service account creator (`p0_gcp_service_account_creator`) must be installed for the same project.
 
 **Note:** This integration is currently in beta.
 
@@ -39,7 +39,7 @@ resource "p0_google_drive_connector_staged" "example" {
 
 ### Required
 
-- `project_id` (String) The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP Service Account Creator must be installed for it.
+- `project_id` (String) The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP service account creator must be installed for it.
 
 ### Read-Only
 

@@ -69,7 +69,7 @@ For the full install steps, see [Google Drive](https://docs.p0.dev/integrations/
 		Attributes: map[string]schema.Attribute{
 			"project_id": schema.StringAttribute{
 				Required:            true,
-				MarkdownDescription: `The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP Service Account Creator must be installed for it.`,
+				MarkdownDescription: `The Google Cloud project to run the connector in. P0 also creates the identities it grants Drive access to in this project, so the GCP service account creator must be installed for it.`,
 				Validators: []validator.String{
 					stringvalidator.RegexMatches(installgcp.GcpProjectIdRegex, "GCP project IDs should consist only of alphanumeric characters and hyphens"),
 				},
