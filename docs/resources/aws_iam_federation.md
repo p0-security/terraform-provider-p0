@@ -48,6 +48,10 @@ data "http" "saml_metadata" {
 }
 
 resource "aws_iam_saml_provider" "p0_federation" {
+  # For a PingFederate app, set saml_metadata_document to this value.
+  # PingFederate changes the metadata's ID and cacheDuration on each fetch, so
+  # without it each plan updates the SAML provider:
+  # replace(data.http.saml_metadata.response_body, "/ (?:ID|cacheDuration)=\"[^\"]*\"/", "")
   name                   = p0_aws_iam_federation_staged.example.saml_provider_name
   saml_metadata_document = data.http.saml_metadata.response_body
 }
