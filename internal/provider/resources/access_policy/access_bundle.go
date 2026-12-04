@@ -55,7 +55,7 @@ type AccessBundleModel struct {
 	Description *string                 `tfsdk:"description"`
 	Disabled    *bool                   `tfsdk:"disabled"`
 	Requestor   *RequestorModelV5       `tfsdk:"requestor"`
-	Approval    []ApprovalModelV3       `tfsdk:"approval"`
+	Approval    []ApprovalModelV4       `tfsdk:"approval"`
 	Items       []AccessBundleItemModel `tfsdk:"items"`
 	PolicyName  types.String            `tfsdk:"policy_name"`
 	CreatedBy   types.String            `tfsdk:"created_by"`
@@ -77,7 +77,7 @@ type AccessBundleJson struct {
 	Description *string                `json:"description,omitempty"`
 	Disabled    *bool                  `json:"disabled,omitempty"`
 	Requestor   *RequestorJson         `json:"requestor,omitempty"`
-	Approval    *[]ApprovalModelV3     `json:"approval,omitempty"`
+	Approval    *[]ApprovalModelV4     `json:"approval,omitempty"`
 	Items       []AccessBundleItemJson `json:"items"`
 	CreatedBy   string                 `json:"createdBy,omitempty"`
 	UpdatedAt   int64                  `json:"updatedAt,omitempty"`
@@ -170,7 +170,7 @@ func expectedBundlePolicy(bundle AccessBundleJson) AccessPolicyJson {
 	expected := AccessPolicyJson{
 		Disabled:  bundle.Disabled,
 		Requestor: RequestorJson{Type: "any"},
-		Approval:  []ApprovalModelV3{{Type: "p0"}},
+		Approval:  []ApprovalModelV4{{Type: "p0"}},
 	}
 	if bundle.Requestor != nil {
 		expected.Requestor = *bundle.Requestor

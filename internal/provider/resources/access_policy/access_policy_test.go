@@ -545,7 +545,7 @@ func TestApprovalMaxDurationRoundTrip(t *testing.T) {
 		Name:      &name,
 		Requestor: &RequestorModelV5{Type: "any"},
 		Resource:  &ResourceModel{Type: "any"},
-		Approval:  []ApprovalModelV3{{Type: "p0", MaxDuration: &maxDuration}},
+		Approval:  []ApprovalModelV4{{Type: "p0", MaxDuration: &maxDuration}},
 	}
 
 	wire := toJson(model)

@@ -156,6 +156,18 @@ type ApprovalModelV3 struct {
 	MaxDuration     *duration.Option      `json:"maxDuration" tfsdk:"max_duration"`
 }
 
+type ApprovalModelV4 struct {
+	Directory       *string               `json:"directory" tfsdk:"directory"`
+	Integration     *string               `json:"integration" tfsdk:"integration"`
+	Groups          []GroupModelV1        `json:"groups" tfsdk:"groups"`
+	ProfileProperty *string               `json:"profileProperty" tfsdk:"profile_property"`
+	Options         *ApprovalOptionsModel `json:"options" tfsdk:"options"`
+	Services        *[]string             `json:"services" tfsdk:"services"`
+	Type            string                `json:"type" tfsdk:"type"`
+	Effect          *string               `json:"effect" tfsdk:"effect"`
+	MaxDuration     *duration.Option      `json:"maxDuration" tfsdk:"max_duration"`
+}
+
 type AccessPolicyModelV0 struct {
 	Name      *string           `json:"name" tfsdk:"name"`
 	Requestor *RequestorModelV0 `json:"requestor" tfsdk:"requestor"`
@@ -199,7 +211,7 @@ type AccessPolicyModelV5 struct {
 	Disabled  *bool             `tfsdk:"disabled"`
 	Requestor *RequestorModelV5 `tfsdk:"requestor"`
 	Resource  *ResourceModel    `tfsdk:"resource"`
-	Approval  []ApprovalModelV3 `tfsdk:"approval"`
+	Approval  []ApprovalModelV4 `tfsdk:"approval"`
 }
 
 const currentSchemaVersion int64 = 5

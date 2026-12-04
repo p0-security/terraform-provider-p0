@@ -36,7 +36,7 @@ type AccessPolicyJson struct {
 	Disabled  *bool             `json:"disabled,omitempty" tfsdk:"disabled"`
 	Requestor RequestorJson     `json:"requestor" tfsdk:"requestor"`
 	Resource  ResourceModel     `json:"resource" tfsdk:"resource"`
-	Approval  []ApprovalModelV3 `json:"approval" tfsdk:"approval"`
+	Approval  []ApprovalModelV4 `json:"approval" tfsdk:"approval"`
 }
 
 // IdpGroupsJson mirrors the P0 app's `IdpGroups` wire shape: a `groups`+
@@ -611,8 +611,26 @@ func upgradeModelV4(prior AccessPolicyModelV4) AccessPolicyModelV5 {
 		Disabled:  prior.Disabled,
 		Requestor: upgradeRequestorV3(prior.Requestor),
 		Resource:  prior.Resource,
-		Approval:  prior.Approval,
+		Approval:  upgradeApprovalV3(prior.Approval),
 	}
+}
+
+func upgradeApprovalV3(prior []ApprovalModelV3) []ApprovalModelV4 {
+	upgraded := make([]ApprovalModelV4, len(prior))
+	for i, approval := range prior {
+		upgraded[i] = ApprovalModelV4{
+			Directory:       approval.Directory,
+			Integration:     approval.Integration,
+			Groups:          approval.Groups,
+			ProfileProperty: approval.ProfileProperty,
+			Options:         approval.Options,
+			Services:        approval.Services,
+			Type:            approval.Type,
+			Effect:          approval.Effect,
+			MaxDuration:     approval.MaxDuration,
+		}
+	}
+	return upgraded
 }
 
 func (policy *AccessPolicy) UpgradeState(ctx context.Context) map[int64]resource.StateUpgrader {
