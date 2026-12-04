@@ -156,6 +156,11 @@ type ApprovalModelV3 struct {
 	MaxDuration     *duration.Option      `json:"maxDuration" tfsdk:"max_duration"`
 }
 
+type TicketFieldModel struct {
+	Request string `json:"request" tfsdk:"request"`
+	Ticket  string `json:"ticket" tfsdk:"ticket"`
+}
+
 type ApprovalModelV4 struct {
 	Directory       *string               `json:"directory" tfsdk:"directory"`
 	Integration     *string               `json:"integration" tfsdk:"integration"`
@@ -166,6 +171,8 @@ type ApprovalModelV4 struct {
 	Type            string                `json:"type" tfsdk:"type"`
 	Effect          *string               `json:"effect" tfsdk:"effect"`
 	MaxDuration     *duration.Option      `json:"maxDuration" tfsdk:"max_duration"`
+	Namespace       *string               `json:"namespace" tfsdk:"namespace"`
+	Fields          *[]TicketFieldModel   `json:"fields" tfsdk:"fields"`
 }
 
 type AccessPolicyModelV0 struct {
@@ -435,10 +442,11 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
 				Optional:            true,
 			},
 			"integration": schema.StringAttribute{
-				MarkdownDescription: `Required, and may only be used, if 'type' is 'auto' or 'escalation'. Possible values:
+				MarkdownDescription: `Required, and may only be used, if 'type' is 'auto', 'escalation' or 'ticket'. Possible values:
 - 'pagerduty': Access is granted if the requestor is on-call in PagerDuty.
 - 'incidentio': Access is granted if the requestor is on-call in incident.io.
-- 'grafana-irm': Access is granted if the requestor is on-call for a Grafana IRM team.`,
+- 'grafana-irm': Access is granted if the requestor is on-call for a Grafana IRM team.
+- 'jira-tracker': Only with 'type' 'ticket'. Access is granted if the requestor has a matching open Jira issue.`,
 				Optional: true,
 			},
 			"options": schema.SingleNestedAttribute{
@@ -483,6 +491,7 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
     - 'escalation': Access may be approved by on-call members of the specified services, who are paged when access is manually escalated by the requestor
     - 'group': Access may be granted by any member of the defined directory group
     - 'persistent': Access is always granted
+    - 'ticket': Access is granted if the requestor is the assignee of an open ticket in 'namespace' whose 'fields' match the request
     - 'requestor-profile': Allows approval by a user specified by a field in the requestor's IDP profile
     - 'p0': Access may be granted by any user with the P0 "security reviewer" role (defined in the P0 app)`,
 				Required: true,
@@ -491,6 +500,29 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
 	}
 	if version >= 4 {
 		nestedObject.Attributes["max_duration"] = duration.OptionalAttribute("Allows policy routing based on how long of a duration was requested as part of an access request. max_duration is the maximum request duration that will match this particular policy approval. When not set, requested duration will not affect policy routing and will follow default behavior.")
+	}
+
+	if version >= 5 {
+		nestedObject.Attributes["namespace"] = schema.StringAttribute{
+			MarkdownDescription: `Required, and may only be used, if 'type' is 'ticket'. The key of the Jira project that holds the tickets.`,
+			Optional:            true,
+		}
+		nestedObject.Attributes["fields"] = schema.ListNestedAttribute{
+			MarkdownDescription: `Required, and may only be used, if 'type' is 'ticket'. Each request field must equal its ticket field. Use a Jira select field for each ticket field.`,
+			Optional:            true,
+			NestedObject: schema.NestedAttributeObject{
+				Attributes: map[string]schema.Attribute{
+					"request": schema.StringAttribute{
+						MarkdownDescription: `The name of the request's permission field, such as 'role'.`,
+						Required:            true,
+					},
+					"ticket": schema.StringAttribute{
+						MarkdownDescription: `The name of the Jira field on the ticket.`,
+						Required:            true,
+					},
+				},
+			},
+		}
 	}
 
 	// `groups` and `effect` only exist from schema version 2 onward, so only the

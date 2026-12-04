@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/tfsdk"
+	"github.com/hashicorp/terraform-plugin-go/tfprotov6"
 	"github.com/hashicorp/terraform-plugin-go/tftypes"
 	"github.com/p0-security/terraform-provider-p0/internal/provider/resources/duration"
 )
@@ -589,5 +590,86 @@ func TestSchemaV4ExposesMaxDuration(t *testing.T) {
 	}
 	if _, ok := v3.NestedObject.Attributes["max_duration"]; ok {
 		t.Errorf("schema v3 approval unexpectedly exposes max_duration")
+	}
+}
+
+func TestApprovalTicketRoundTrip(t *testing.T) {
+	name := "example"
+	integration := "jira-tracker"
+	namespace := "SEC"
+	fields := []TicketFieldModel{{Request: "role", Ticket: "allowed_role"}}
+	model := AccessPolicyModelV5{
+		Name:      &name,
+		Requestor: &RequestorModelV5{Type: "any"},
+		Resource:  &ResourceModel{Type: "any"},
+		Approval: []ApprovalModelV4{{
+			Type:        "ticket",
+			Integration: &integration,
+			Namespace:   &namespace,
+			Fields:      &fields,
+		}},
+	}
+
+	wire := toJson(model)
+	encoded, err := json.Marshal(wire.Approval[0])
+	if err != nil {
+		t.Fatalf("marshaling approval failed: %v", err)
+	}
+	for _, want := range []string{
+		`"namespace":"SEC"`,
+		`"fields":[{"request":"role","ticket":"allowed_role"}]`,
+	} {
+		if !strings.Contains(string(encoded), want) {
+			t.Errorf("approval JSON = %s; want it to contain %s", encoded, want)
+		}
+	}
+
+	got := toModel(wire).Approval[0]
+	if got.Namespace == nil || *got.Namespace != namespace {
+		t.Errorf("Namespace = %v; want %q", got.Namespace, namespace)
+	}
+	if got.Fields == nil || len(*got.Fields) != 1 || (*got.Fields)[0] != fields[0] {
+		t.Errorf("Fields = %+v; want %+v", got.Fields, fields)
+	}
+}
+
+// State saved at schema version 5 before `namespace` and `fields` existed
+// decodes with both null, so adding them needs no version bump.
+func TestDecodeStateWithoutTicketAttributes(t *testing.T) {
+	ctx := context.Background()
+	s := newAccessPolicySchema(currentSchemaVersion)
+	raw := tfprotov6.RawState{JSON: []byte(`{"name":"example","disabled":null,"requestor":{"type":"any"},"resource":{"type":"any"},"approval":[{"type":"p0"}]}`)}
+	value, err := raw.UnmarshalWithOpts(s.Type().TerraformType(ctx), tfprotov6.UnmarshalOpts{
+		ValueFromJSONOpts: tftypes.ValueFromJSONOpts{IgnoreUndefinedAttributes: true},
+	})
+	if err != nil {
+		t.Fatalf("decoding state failed: %v", err)
+	}
+	var got AccessPolicyModelV5
+	if diags := (tfsdk.State{Schema: s, Raw: value}).Get(ctx, &got); diags.HasError() {
+		t.Fatalf("reading state failed: %v", diags.Errors())
+	}
+	if len(got.Approval) != 1 || got.Approval[0].Type != "p0" || got.Approval[0].Namespace != nil || got.Approval[0].Fields != nil {
+		t.Errorf("Approval = %+v; want one p0 approval with no namespace or fields", got.Approval)
+	}
+}
+
+func TestSchemaV5ExposesTicketAttributes(t *testing.T) {
+	cases := []struct {
+		version int64
+		want    bool
+	}{{4, false}, {5, true}}
+	for _, tc := range cases {
+		t.Run(fmt.Sprintf("v%d", tc.version), func(t *testing.T) {
+			approval, ok := newAccessPolicySchema(tc.version).Attributes["approval"].(schema.ListNestedAttribute)
+			if !ok {
+				t.Fatalf("approval attribute is not a ListNestedAttribute")
+			}
+			for _, name := range []string{"namespace", "fields"} {
+				if _, got := approval.NestedObject.Attributes[name]; got != tc.want {
+					t.Errorf("approval.%s present = %v; want %v", name, got, tc.want)
+				}
+			}
+		})
 	}
 }

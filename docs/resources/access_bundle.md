@@ -191,6 +191,7 @@ Required:
     - 'escalation': Access may be approved by on-call members of the specified services, who are paged when access is manually escalated by the requestor
     - 'group': Access may be granted by any member of the defined directory group
     - 'persistent': Access is always granted
+    - 'ticket': Access is granted if the requestor is the assignee of an open ticket in 'namespace' whose 'fields' match the request
     - 'requestor-profile': Allows approval by a user specified by a field in the requestor's IDP profile
     - 'p0': Access may be granted by any user with the P0 "security reviewer" role (defined in the P0 app)
 
@@ -200,15 +201,27 @@ Optional:
 - `effect` (String) Required, and may only be used, if 'type' is 'group'. The filter effect. May be one of:
 	 - 'keep': Access rule only applies when a requestor is a member of any of the specified groups
 	 - 'remove': Access rule only applies when a requestor is _not_ a member of any of the specified groups
+- `fields` (Attributes List) Required, and may only be used, if 'type' is 'ticket'. Each request field must equal its ticket field. Use a Jira select field for each ticket field. (see [below for nested schema](#nestedatt--approval--fields))
 - `groups` (Attributes List) Required, and may only be used, if 'type' is 'group'. If the user is a member of any of these groups, the rule will match. (see [below for nested schema](#nestedatt--approval--groups))
-- `integration` (String) Required, and may only be used, if 'type' is 'auto' or 'escalation'. Possible values:
+- `integration` (String) Required, and may only be used, if 'type' is 'auto', 'escalation' or 'ticket'. Possible values:
 - 'pagerduty': Access is granted if the requestor is on-call in PagerDuty.
 - 'incidentio': Access is granted if the requestor is on-call in incident.io.
 - 'grafana-irm': Access is granted if the requestor is on-call for a Grafana IRM team.
+- 'jira-tracker': Only with 'type' 'ticket'. Access is granted if the requestor has a matching open Jira issue.
 - `max_duration` (Attributes) Allows policy routing based on how long of a duration was requested as part of an access request. max_duration is the maximum request duration that will match this particular policy approval. When not set, requested duration will not affect policy routing and will follow default behavior. (see [below for nested schema](#nestedatt--approval--max_duration))
+- `namespace` (String) Required, and may only be used, if 'type' is 'ticket'. The key of the Jira project that holds the tickets.
 - `options` (Attributes) If present, determines additional trust requirements. (see [below for nested schema](#nestedatt--approval--options))
 - `profile_property` (String) May only be used if 'type' is 'requestor-profile'. This is the profile attribute that contains the manager's email.
 - `services` (List of String) Required, and may only be used, if 'type' is 'escalation'. Defines which services to page on escalation.
+
+<a id="nestedatt--approval--fields"></a>
+### Nested Schema for `approval.fields`
+
+Required:
+
+- `request` (String) The name of the request's permission field, such as 'role'.
+- `ticket` (String) The name of the Jira field on the ticket.
+
 
 <a id="nestedatt--approval--groups"></a>
 ### Nested Schema for `approval.groups`
