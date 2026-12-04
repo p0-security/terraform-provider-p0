@@ -63,6 +63,7 @@ import (
 	installidentityprovider "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/identity-provider"
 	installintegrationitem "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/integration-item"
 	installjiraai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/jira-ai"
+	installjiratracker "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/jira-tracker"
 	installk8s "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/k8s"
 	installlaunchdarkly "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/launchdarkly"
 	installlookerai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/looker-ai"
@@ -305,6 +306,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installjiraai.NewJiraAiConnector,
 		installjiraai.NewJiraAiSite,
 		installjiraai.NewJiraAiPoolAccount,
+		installjiratracker.NewJiraTrackerSite,
 		installargocd.NewArgocdConnectorStaged,
 		installargocd.NewArgocdConnector,
 		installargocd.NewArgocdInstance,
