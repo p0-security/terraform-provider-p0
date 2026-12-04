@@ -4,6 +4,8 @@
 package accesspolicy
 
 import (
+	"github.com/hashicorp/terraform-plugin-framework-validators/listvalidator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -506,19 +508,23 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
 		nestedObject.Attributes["namespace"] = schema.StringAttribute{
 			MarkdownDescription: `Required, and may only be used, if 'type' is 'ticket'. The key of the Jira project that holds the tickets.`,
 			Optional:            true,
+			Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 		}
 		nestedObject.Attributes["fields"] = schema.ListNestedAttribute{
 			MarkdownDescription: `Required, and may only be used, if 'type' is 'ticket'. Each request field must equal its ticket field. Use a Jira select field for each ticket field.`,
 			Optional:            true,
+			Validators:          []validator.List{listvalidator.SizeAtLeast(1)},
 			NestedObject: schema.NestedAttributeObject{
 				Attributes: map[string]schema.Attribute{
 					"request": schema.StringAttribute{
 						MarkdownDescription: `The name of the request's permission field, such as 'role'.`,
 						Required:            true,
+						Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 					},
 					"ticket": schema.StringAttribute{
 						MarkdownDescription: `The name of the Jira field on the ticket.`,
 						Required:            true,
+						Validators:          []validator.String{stringvalidator.LengthAtLeast(1)},
 					},
 				},
 			},
@@ -534,6 +540,7 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
 				"escalation":        {"integration", "services"},
 				"group":             {"groups", "effect"},
 				"requestor-profile": {"directory"},
+				"ticket":            {"integration", "namespace", "fields"},
 			}),
 		}
 	}
