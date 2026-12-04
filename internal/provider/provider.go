@@ -76,6 +76,7 @@ import (
 	installpingfederateawsiamfederation "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/pingfederate-aws-iam-federation"
 	installpingoneawsiamfederation "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/pingone-aws-iam-federation"
 	installpostgres "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/postgres"
+	installpostgresai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/postgres-ai"
 	installrds "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/rds"
 	installredshiftai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/redshift-ai"
 	installsalesforceai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/salesforce-ai"
@@ -268,6 +269,8 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installmysql.NewMysqlIamWrite,
 		installpostgres.NewPostgresIamWriteStaged,
 		installpostgres.NewPostgresIamWrite,
+		installpostgresai.NewPostgresAiIamWriteStaged,
+		installpostgresai.NewPostgresAiIamWrite,
 		installokta.NewOktaDirectoryListingStaged,
 		installokta.NewOktaDirectoryListing,
 		installokta.NewOktaGroupAssignment,
