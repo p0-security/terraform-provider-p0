@@ -542,6 +542,9 @@ func approvalAttribute(version int64) schema.ListNestedAttribute {
 				"requestor-profile": {"directory"},
 				"ticket":            {"integration", "namespace", "fields"},
 			}),
+			ExclusiveToType(map[string][]string{
+				"ticket": {"namespace", "fields"},
+			}),
 		}
 	}
 
