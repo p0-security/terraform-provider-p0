@@ -26,14 +26,14 @@ func TestBundlePolicyMatches(t *testing.T) {
 	disabled := true
 	notDisabled := false
 	requireReason := true
-	groupApproval := []ApprovalModelV3{{
+	groupApproval := []ApprovalModelV4{{
 		Type:    "group",
 		Effect:  &keep,
 		Groups:  []GroupModelV1{{Directory: strPtr("workspace"), Id: strPtr("123"), Label: strPtr("Approvers")}},
 		Options: &ApprovalOptionsModel{RequireReason: &requireReason},
 	}}
 	groupApprovalRule := `[{"type":"group","effect":"keep","groups":[{"directory":"workspace","id":"123","label":"Approvers"}],"options":{"requireReason":true}}]`
-	emptyApproval := []ApprovalModelV3{}
+	emptyApproval := []ApprovalModelV4{}
 
 	tests := []struct {
 		name   string

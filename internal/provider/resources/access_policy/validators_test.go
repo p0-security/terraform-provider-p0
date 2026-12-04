@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
+	"github.com/hashicorp/terraform-plugin-go/tftypes"
 )
 
 // requestorRequirements mirrors the type-conditional requirements enforced on
@@ -565,4 +566,66 @@ func TestAccessPolicyNameRejectsBundlePrefix(t *testing.T) {
 		}
 	}
 	t.Error("`name` does not have the NotBundlePolicyName validator")
+}
+
+func TestApprovalTicketAttributesExclusiveToTicket(t *testing.T) {
+	approvalAttribute, ok := newAccessPolicySchema(currentSchemaVersion).Attributes["approval"].(schema.ListNestedAttribute)
+	if !ok {
+		t.Fatalf("approval attribute is not a ListNestedAttribute")
+	}
+	approval := approvalAttribute.NestedObject
+	objectType, ok := approval.Type().(types.ObjectType)
+	if !ok {
+		t.Fatalf("approval object type is %T", approval.Type())
+	}
+	attrTypes := objectType.AttrTypes
+	fieldsType, ok := attrTypes["fields"].(types.ListType)
+	if !ok {
+		t.Fatalf("fields type is %T", attrTypes["fields"])
+	}
+	fieldType, ok := fieldsType.ElemType.(types.ObjectType)
+	if !ok {
+		t.Fatalf("fields element type is %T", fieldsType.ElemType)
+	}
+	fields := types.ListValueMust(fieldType, []attr.Value{types.ObjectValueMust(fieldType.AttrTypes, map[string]attr.Value{
+		"request": types.StringValue("name"),
+		"ticket":  types.StringValue("Database role"),
+	})})
+
+	cases := []struct {
+		name      string
+		overrides map[string]attr.Value
+		wantErr   bool
+	}{
+		{"ticket with namespace and fields passes", map[string]attr.Value{"type": types.StringValue("ticket"), "integration": types.StringValue("jira-tracker"), "namespace": types.StringValue("SEC"), "fields": fields}, false},
+		{"p0 with namespace errors", map[string]attr.Value{"type": types.StringValue("p0"), "namespace": types.StringValue("SEC")}, true},
+		{"p0 with fields errors", map[string]attr.Value{"type": types.StringValue("p0"), "fields": fields}, true},
+	}
+
+	for _, c := range cases {
+		t.Run(c.name, func(t *testing.T) {
+			attrs := map[string]attr.Value{}
+			for name, attrType := range attrTypes {
+				value, err := attrType.ValueFromTerraform(context.Background(), tftypes.NewValue(attrType.TerraformType(context.Background()), nil))
+				if err != nil {
+					t.Fatalf("failed to build null %s: %v", name, err)
+				}
+				attrs[name] = value
+			}
+			for name, value := range c.overrides {
+				attrs[name] = value
+			}
+			object, diags := types.ObjectValue(attrTypes, attrs)
+			if diags.HasError() {
+				t.Fatalf("failed to build object: %v", diags)
+			}
+			resp := &validator.ObjectResponse{}
+			for _, v := range approval.Validators {
+				v.ValidateObject(context.Background(), validator.ObjectRequest{Path: path.Root("approval").AtListIndex(0), ConfigValue: object}, resp)
+			}
+			if got := resp.Diagnostics.HasError(); got != c.wantErr {
+				t.Errorf("HasError() = %v; want %v (%v)", got, c.wantErr, resp.Diagnostics)
+			}
+		})
+	}
 }

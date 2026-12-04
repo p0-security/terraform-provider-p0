@@ -146,3 +146,28 @@ resource "p0_access_policy" "agentic_agent_to_agent" {
     type = "p0"
   }]
 }
+
+# Approves a Postgres role request when the requestor is the assignee of an
+# open issue in the Jira project SEC whose "Database role" select field equals
+# the requested role. Other requests go to P0's security reviewers.
+resource "p0_access_policy" "jira_ticket" {
+  name = "jira-ticket"
+  requestor = {
+    type = "any"
+  }
+  resource = {
+    type    = "integration"
+    service = "pg"
+  }
+  approval = [{
+    type        = "ticket"
+    integration = "jira-tracker"
+    namespace   = "SEC"
+    fields = [{
+      request = "name"
+      ticket  = "Database role"
+    }]
+    }, {
+    type = "p0"
+  }]
+}
