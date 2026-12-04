@@ -47,7 +47,7 @@ type postgresFake struct {
 
 func newPostgresFake(t *testing.T) *postgresFake {
 	f := &postgresFake{fakeP0: newFakeP0(t), puts: map[fakeItemKey][]map[string]any{}}
-	f.fakeP0.refuse = func(step fakeStep, _ map[fakeItemKey]map[string]any) (int, string) {
+	f.refuse = func(step fakeStep, _ map[fakeItemKey]map[string]any) (int, string) {
 		if step.nextState == "stage" {
 			f.mu.Lock()
 			f.puts[step.key] = append(f.puts[step.key], step.body)
