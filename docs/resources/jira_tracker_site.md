@@ -7,7 +7,6 @@ description: |-
   P0 signs in to the site as an Atlassian service account, with the account's OAuth 2.0 client. Creating this resource has P0 check the client against the site, find the site's cloud ID, and store the client secret, encrypted, in P0's secrets store.
   The client secret is write-only, so it is never in Terraform's plan or state. Terraform 1.11 or later is required. To rotate the secret, change client_secret_wo and increase client_secret_wo_version.
   A P0 organization has one tracker site. A site that already exists in P0, such as one added in the P0 app, isn't created again: the apply fails, and says to import it with terraform import.
-  Note: This is a preview resource. Set enable_preview_resources = true in the provider block to use it.
 ---
 
 # p0_jira_tracker_site (Resource)
@@ -20,15 +19,9 @@ The client secret is write-only, so it is never in Terraform's plan or state. Te
 
 A P0 organization has one tracker site. A site that already exists in P0, such as one added in the P0 app, isn't created again: the apply fails, and says to import it with `terraform import`.
 
-**Note:** This is a preview resource. Set `enable_preview_resources = true` in the provider block to use it.
-
 ## Example Usage
 
 ```terraform
-provider "p0" {
-  enable_preview_resources = true
-}
-
 variable "jira_client_secret" {
   type      = string
   sensitive = true
