@@ -38,13 +38,12 @@ func newJiraTrackerFake(t *testing.T) (*fakeP0, map[string][]map[string]any) {
 	return f, bodies
 }
 
-func jiraTrackerConfig(f *fakeP0, preview bool, secret string, version int) string {
+func jiraTrackerConfig(f *fakeP0, secret string, version int) string {
 	return fmt.Sprintf(`
 provider "p0" {
-  org                      = %q
-  host                     = %q
-  api_token                = "test-token"
-  enable_preview_resources = %t
+  org       = %q
+  host      = %q
+  api_token = "test-token"
 }
 
 resource "p0_jira_tracker_site" "example" {
@@ -53,7 +52,7 @@ resource "p0_jira_tracker_site" "example" {
   client_secret_wo         = %q
   client_secret_wo_version = %d
 }
-`, fakeOrg, f.server.URL, preview, jiraTrackerSite, secret, version)
+`, fakeOrg, f.server.URL, jiraTrackerSite, secret, version)
 }
 
 func secretSent(body map[string]any) any {
@@ -70,7 +69,7 @@ func TestJiraTrackerSite(t *testing.T) {
 		TerraformVersionChecks:   jiraTrackerVersionChecks,
 		Steps: []resource.TestStep{
 			{
-				Config: jiraTrackerConfig(f, true, "secret-1", 1),
+				Config: jiraTrackerConfig(f, "secret-1", 1),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr(address, "state", "installed"),
 					resource.TestCheckResourceAttr(address, "cloud_id", jiraTrackerCloudId),
@@ -91,7 +90,7 @@ func TestJiraTrackerSite(t *testing.T) {
 				),
 			},
 			{
-				Config: jiraTrackerConfig(f, true, "secret-2", 2),
+				Config: jiraTrackerConfig(f, "secret-2", 2),
 				ConfigPlanChecks: resource.ConfigPlanChecks{
 					PreApply: []plancheck.PlanCheck{plancheck.ExpectResourceAction(address, plancheck.ResourceActionUpdate)},
 				},
@@ -115,18 +114,6 @@ func TestJiraTrackerSite(t *testing.T) {
 	})
 }
 
-func TestJiraTrackerSiteNeedsPreview(t *testing.T) {
-	f, _ := newJiraTrackerFake(t)
-	resource.UnitTest(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
-		TerraformVersionChecks:   jiraTrackerVersionChecks,
-		Steps: []resource.TestStep{{
-			Config:      jiraTrackerConfig(f, false, "secret-1", 1),
-			ExpectError: regexp.MustCompile(`enable_preview_resources`),
-		}},
-	})
-}
-
 func TestJiraTrackerSiteRefusesExisting(t *testing.T) {
 	f, _ := newJiraTrackerFake(t)
 	f.integrations["jira-tracker"] = true
@@ -135,7 +122,7 @@ func TestJiraTrackerSiteRefusesExisting(t *testing.T) {
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		TerraformVersionChecks:   jiraTrackerVersionChecks,
 		Steps: []resource.TestStep{{
-			Config:      jiraTrackerConfig(f, true, "secret-1", 1),
+			Config:      jiraTrackerConfig(f, "secret-1", 1),
 			ExpectError: regexp.MustCompile(`terraform import`),
 		}},
 	})

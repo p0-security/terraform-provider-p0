@@ -1,7 +1,3 @@
-provider "p0" {
-  enable_preview_resources = true
-}
-
 variable "jira_client_secret" {
   type      = string
   sensitive = true

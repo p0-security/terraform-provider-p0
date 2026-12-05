@@ -101,9 +101,7 @@ P0 signs in to the site as an Atlassian service account, with the account's OAut
 
 The client secret is write-only, so it is never in Terraform's plan or state. Terraform 1.11 or later is required. To rotate the secret, change ` + "`client_secret_wo`" + ` and increase ` + "`client_secret_wo_version`" + `.
 
-A P0 organization has one tracker site. A site that already exists in P0, such as one added in the P0 app, isn't created again: the apply fails, and says to import it with ` + "`terraform import`" + `.
-
-**Note:** This is a preview resource. Set ` + "`enable_preview_resources = true`" + ` in the provider block to use it.`,
+A P0 organization has one tracker site. A site that already exists in P0, such as one added in the P0 app, isn't created again: the apply fails, and says to import it with ` + "`terraform import`" + `.`,
 		Attributes: map[string]schema.Attribute{
 			"id": schema.StringAttribute{
 				Required:            true,
@@ -268,8 +266,7 @@ func (r *JiraTrackerSite) ModifyPlan(ctx context.Context, req resource.ModifyPla
 	if req.Plan.Raw.IsNull() {
 		return
 	}
-	internal.RequirePreviewResources(r.installer.ProviderData, typeName, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() || req.State.Raw.IsNull() {
+	if req.State.Raw.IsNull() {
 		return
 	}
 
@@ -306,10 +303,6 @@ func (r *JiraTrackerSite) Delete(ctx context.Context, req resource.DeleteRequest
 }
 
 func (r *JiraTrackerSite) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
-	internal.RequirePreviewResources(r.installer.ProviderData, typeName, &resp.Diagnostics)
-	if resp.Diagnostics.HasError() {
-		return
-	}
 	if !siteHostRegex.MatchString(req.ID) {
 		resp.Diagnostics.AddAttributeError(path.Root("id"), "Invalid Jira site host", fmt.Sprintf("%s Got: %q", invalidSiteHost, req.ID))
 		return
