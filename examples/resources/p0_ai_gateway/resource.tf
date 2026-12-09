@@ -36,6 +36,7 @@ module "ai_gateway_stack" {
         }
         authServer = {
           oidcClientId = "your-upstream-oidc-client-id"
+          oidcIssuer   = "https://your-identity-provider.example.com"
           p0Url        = "https://api.p0.app/o/<your-org>"
         }
         accessProxy = {
