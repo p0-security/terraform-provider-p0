@@ -36,6 +36,8 @@ For the AWS install steps, see [Setting up AWS IAM management](https://docs.p0.d
 # identity_provider to "pingone" and read the p0_pingone_aws_iam_federation_app
 # resource instead. For a PingFederate app, set identity_provider to
 # "pingfederate" and read the p0_pingfederate_aws_iam_federation_app resource.
+# For an Entra ID app, set identity_provider to "entra" and read the
+# p0_entra_id_aws_iam_federation_app resource.
 resource "p0_aws_iam_federation_staged" "example" {
   id                = "okta-prod"
   account_id        = "123456789012"
@@ -99,9 +101,9 @@ resource "p0_aws_iam_federation" "example" {
 ### Required
 
 - `account_id` (String) The ID of the AWS account that users sign in to
-- `app` (String) The ID of the installed federation app, in P0's Okta (AWS IAM Federation), PingOne (AWS IAM Federation) or PingFederate (AWS IAM Federation) integration, that the AWS account trusts
+- `app` (String) The ID of the installed federation app, in P0's Okta (AWS IAM Federation), PingOne (AWS IAM Federation), PingFederate (AWS IAM Federation) or Entra ID (AWS IAM Federation) integration, that the AWS account trusts
 - `id` (String) The `id` of the `p0_aws_iam_federation_staged` resource whose install this finishes
-- `identity_provider` (String) The identity provider of the federation app: 'okta', 'pingone' or 'pingfederate'
+- `identity_provider` (String) The identity provider of the federation app: 'okta', 'pingone', 'pingfederate' or 'entra'
 
 ### Optional
 

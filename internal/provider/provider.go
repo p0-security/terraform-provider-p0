@@ -46,6 +46,7 @@ import (
 	installdocker "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/docker"
 	installdynamodbai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/dynamodb-ai"
 	installentraid "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id"
+	installentraidawsiamfederation "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id-aws-iam-federation"
 	installfiletransfer "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/file_transfer"
 	installgcp "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/gcp"
 	installgcpcloudlogging "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/gcp-cloud-logging"
@@ -322,6 +323,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installpingfederateawsiamfederation.NewPingFederateAwsIamFederationConnectorStaged,
 		installpingfederateawsiamfederation.NewPingFederateAwsIamFederationConnector,
 		installpingfederateawsiamfederation.NewPingFederateAwsIamFederationApp,
+		installentraidawsiamfederation.NewEntraIdAwsIamFederationApp,
 		installtailscale.NewTailscaleConnectorStaged,
 		installtailscale.NewTailscaleConnector,
 		installtailscale.NewTailscaleTailnet,
