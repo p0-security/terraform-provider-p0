@@ -3,6 +3,8 @@
 # identity_provider to "pingone" and read the p0_pingone_aws_iam_federation_app
 # resource instead. For a PingFederate app, set identity_provider to
 # "pingfederate" and read the p0_pingfederate_aws_iam_federation_app resource.
+# For an Entra ID app, set identity_provider to "entra" and read the
+# p0_entra_id_aws_iam_federation_app resource.
 resource "p0_aws_iam_federation_staged" "example" {
   id                = "okta-prod"
   account_id        = "123456789012"

@@ -33,9 +33,9 @@ For the AWS install steps, see [Setting up AWS IAM management](https://docs.p0.d
 ### Required
 
 - `account_id` (String) The ID of the AWS account that users sign in to
-- `app` (String) The ID of the installed federation app, in P0's Okta (AWS IAM Federation), PingOne (AWS IAM Federation) or PingFederate (AWS IAM Federation) integration, that the AWS account trusts
+- `app` (String) The ID of the installed federation app, in P0's Okta (AWS IAM Federation), PingOne (AWS IAM Federation), PingFederate (AWS IAM Federation) or Entra ID (AWS IAM Federation) integration, that the AWS account trusts
 - `id` (String) A name you choose for the federation, such as `okta-prod`. P0 names the federation's IAM role, SAML provider and pool path after it. Use only lowercase letters, digits, and hyphens, start with a letter or a digit, and use at most 32 characters.
-- `identity_provider` (String) The identity provider of the federation app: 'okta', 'pingone' or 'pingfederate'
+- `identity_provider` (String) The identity provider of the federation app: 'okta', 'pingone', 'pingfederate' or 'entra'
 
 ### Optional
 
