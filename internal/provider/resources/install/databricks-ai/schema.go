@@ -27,7 +27,7 @@ func fixedAttribute(description string, validators ...validator.String) schema.S
 }
 
 // Rejects a string with whitespace around it at plan time, with the message
-// that p0_github_repositories gives. P0 trims the strings it stores, so the
+// that p0_github gives. P0 trims the strings it stores, so the
 // value would read back different from the configuration, which Terraform
 // reports as an inconsistent result after apply.
 func noWhitespaceAround() validator.String {

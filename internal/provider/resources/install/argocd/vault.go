@@ -30,8 +30,8 @@ import (
 // AWS Secrets Manager, as P0 names the vault type. Google Secret Manager's name is
 // installvaultedcredential.GcpSecretManager.
 //
-// TODO(INT-465): this constant, vaultJson and vaultFromConfig are copies of
-// github-repositories', whose vault block they can merge with.
+// TODO(INT-465): this constant, vaultJson and vaultFromConfig are copies of github's,
+// whose vault block they can merge with.
 const awsSecretsManager = "aws-sm"
 
 // The vault, as P0 stores it. The JSON is a discriminated union on "type". "install"
@@ -190,8 +190,8 @@ const (
 // European Sovereign Cloud. P0 has the connector read the secret by an `arn:aws:` ARN,
 // so the secret can't be in one.
 //
-// TODO(INT-465): a copy of github-repositories' rule and message (hosting.go there),
-// with Argo CD's name in the message.
+// TODO(INT-465): a copy of github's rule (hosting.go there), with Argo CD's own
+// message.
 var awsOtherPartitionRegionRegex = regexp.MustCompile(`^(?:us-gov-|cn-|[a-z]+-iso[a-z]*-|eusc-)`)
 
 const unsupportedAwsPartition = "Argo CD supports only AWS commercial regions for now."
