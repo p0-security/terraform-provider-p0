@@ -46,6 +46,7 @@ import (
 	installdocker "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/docker"
 	installdynamodbai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/dynamodb-ai"
 	installentraid "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id"
+	installentraidai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id-ai"
 	installentraidawsiamfederation "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id-aws-iam-federation"
 	installfiletransfer "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/file_transfer"
 	installgcp "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/gcp"
@@ -83,6 +84,7 @@ import (
 	installredshiftai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/redshift-ai"
 	installsalesforceai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/salesforce-ai"
 	installservicenowai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/servicenow-ai"
+	installsharepointai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/sharepoint-ai"
 	installsnowflakeai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/snowflake-ai"
 	installssh "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/ssh"
 	installtableauai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/tableau-ai"
@@ -282,6 +284,10 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installgcpcloudsql.NewGcpCloudSqlIamWrite,
 		installgcpserviceaccount.NewGcpServiceAccountIamWriteStaged,
 		installgcpserviceaccount.NewGcpServiceAccountIamWrite,
+		installentraidai.NewEntraIdAiIamWriteStaged,
+		installentraidai.NewEntraIdAiIamWrite,
+		installsharepointai.NewSharePointAiConnectorStaged,
+		installsharepointai.NewSharePointAiConnector,
 		installgoogledriveai.NewGoogleDriveConnectorStaged,
 		installgoogledriveai.NewGoogleDriveConnector,
 		installgoogledriveai.NewGoogleDriveSharedDrive,
