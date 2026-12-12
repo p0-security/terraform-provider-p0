@@ -20,7 +20,7 @@ import (
 // instance's installer (INT-394) is to keep it.
 //
 // TODO(INT-465): awsSecretNameRegex and its message's first sentence are also in
-// github-repositories' secret_name.go.
+// github's secret_name.go.
 var (
 	// Neither pattern admits whitespace, a colon, a quote or a wildcard, which keeps
 	// out an ARN, a wildcard and the credential's JSON.

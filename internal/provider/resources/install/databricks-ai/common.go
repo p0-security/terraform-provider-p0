@@ -27,7 +27,7 @@ const DatabricksAiKey = "databricks-ai"
 const FederationAudience = "databricks"
 
 // Ends the description of each Databricks (AI) resource, in the words of
-// p0_github_repositories' beta note.
+// p0_github's beta note.
 const betaNote = `**Note:** This integration is in beta.`
 
 // The Databricks (AI) components' keys in P0's install API.

@@ -11,7 +11,7 @@ import (
 )
 
 // The checks on where the connector's Lambda runs. The region patterns are the
-// ones p0_github_repositories checks its connector's region with.
+// ones p0_github checks a Lambda connector's region with.
 
 // An AWS region, such as us-west-2.
 var awsRegionRegex = regexp.MustCompile(`^[a-z]+(?:-[a-z]+)+-\d+$`)
