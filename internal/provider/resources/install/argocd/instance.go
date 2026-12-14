@@ -250,8 +250,8 @@ type rule struct {
 // set. The value is never repeated: a URL or a secret's name may be the API token,
 // pasted into the wrong field.
 //
-// TODO(INT-576): a copy of Harbor's validateField, itself a copy of
-// github-repositories', kept close to them so that the three can merge into one.
+// TODO(INT-576): a copy of Harbor's validateField, itself a copy of github's, kept
+// close to them so that the three can merge into one.
 func validateField(attribute path.Path, value types.String, rules []rule, diags *diag.Diagnostics) {
 	if !installapp.IsSet(value) {
 		return
@@ -500,7 +500,7 @@ func refuseNewLocation(ctx context.Context, state tfsdk.State, plan tfsdk.Plan, 
 // difference while the configuration matches it.
 //
 // TODO(INT-576): the second half is a copy of Harbor's ModifyPlan, itself a copy of
-// github-repositories'.
+// github's without the step that plans a Cloud Run connector's URL.
 func (r *ArgocdInstance) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
 	// Nothing is left to finish on destroy.
 	if req.Plan.Raw.IsNull() {

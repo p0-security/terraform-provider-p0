@@ -57,7 +57,6 @@ import (
 	installgitguardianai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/gitguardian-ai"
 	installgithub "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/github"
 	installgithubai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/github-ai"
-	installgithubrepositories "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/github-repositories"
 	installgitlabai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/gitlab-ai"
 	installgoogledriveai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/google-drive-ai"
 	installharbor "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/harbor"
@@ -367,7 +366,6 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installlookerai.NewLookerAiCredential,
 		installentraid.NewEntraIdStaged,
 		installentraid.NewEntraId,
-		installgithubrepositories.NewRepositoryAccess,
 		installgithub.NewRepositoryAccess,
 		installdatabricks.NewConnectorStaged,
 		installdatabricks.NewConnector,

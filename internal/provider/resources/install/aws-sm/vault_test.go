@@ -9,7 +9,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
-// P0 keys the item by the bare account ID, so the vault named by p0_github_repositories'
+// P0 keys the item by the bare account ID, so the vault named by p0_github's
 // vault.account_id is the one this resource installs.
 func TestAwsSmVaultId(t *testing.T) {
 	r := &awsSmVault{}

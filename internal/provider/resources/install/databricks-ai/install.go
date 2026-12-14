@@ -11,7 +11,7 @@ import (
 )
 
 // A ModifyPlan for a Databricks (AI) resource that installs its item, as
-// p0_github_repositories plans. It plans an update for an item that P0 hasn't
+// p0_github plans. It plans an update for an item that P0 hasn't
 // installed, even when the configuration hasn't changed, so that the next apply
 // finishes the install: the resource's Update runs the steps P0 hasn't. That
 // covers an item imported before P0 finished installing it, and one that a

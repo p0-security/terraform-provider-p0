@@ -13,7 +13,7 @@ import (
 // A copy of the Redshift (AI) install resources' install.go, without the
 // generated attributes, which the AWS SSM (AI) connector has none of.
 
-// A ModifyPlan for the installed connector, as p0_github_repositories plans.
+// A ModifyPlan for the installed connector, as p0_github plans.
 // It plans an update for an item that P0 hasn't installed, even when the
 // configuration hasn't changed, so that the next apply finishes the install:
 // the resource's Update runs the steps P0 hasn't. That covers an item imported

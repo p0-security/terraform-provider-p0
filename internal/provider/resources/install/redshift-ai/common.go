@@ -22,7 +22,7 @@ import (
 const RedshiftAiKey = "redshift-ai"
 
 // Ends the description of each Redshift (AI) resource, in the words of
-// p0_github_repositories' beta note.
+// p0_github's beta note.
 const betaNote = `**Note:** This integration is in beta.`
 
 // The full install steps, which end the description of each Redshift (AI)

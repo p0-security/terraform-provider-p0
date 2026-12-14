@@ -19,8 +19,7 @@ import (
 // The `hosting` attribute is the app's `ConnectorHosting` install element
 // (packages/integrations/app/src/shared/components.ts). Other integrations whose
 // connector the customer deploys reuse that element as is, so P0 stores their hosting
-// in the same JSON. GitHub Repositories reuses that JSON with an attribute of its own,
-// since it supports only AWS for now.
+// in the same JSON.
 //
 // A custom application also offers Azure Container Apps, through the app's
 // `AppConnectorHosting` element. That is p0_app's AppConnectorHostingAttribute. The
