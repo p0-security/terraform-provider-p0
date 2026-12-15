@@ -34,7 +34,7 @@ func (*Project) Schema(_ context.Context, _ resource.SchemaRequest, resp *resour
 	resp.Schema = schema.Schema{
 		MarkdownDescription: `A Google Cloud Logging log source installation for one project: P0 reads the project's Cloud Audit Logs, so that Access Logs can show what each request's access was used for.
 
-**Important:** Before creating this resource you must stage the log source with ` + "`p0_gcp_cloud_logging_staged`" + `, and deploy the following in the host project, with the names that staging returns:
+**Important:** Before creating this resource you must stage the log source with ` + "`p0_gcp_cloud_logging_staged`" + `, and deploy the following in the host project (` + "`host_project_id`" + `, or ` + "`project_id`" + ` by default), with the names that staging returns:
 
 - The connector's service account, ` + "`connector_service_account`" + `, granted ` + "`roles/logging.privateLogViewer`" + ` on the project, so that it can read Data Access logs.
 - The connector's Cloud Run service, ` + "`connector_service_name`" + ` in ` + "`region`" + `, from P0's pinned connector image, running as that service account. It needs no VPC access.

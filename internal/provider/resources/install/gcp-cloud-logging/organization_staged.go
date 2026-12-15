@@ -38,7 +38,7 @@ Import it with its host project ID.
 ` + prerequisiteNote + `
 
 ` + logsource.BetaNote,
-		Attributes: connectorAttributes(),
+		Attributes: organizationAttributes(),
 	}
 }
 

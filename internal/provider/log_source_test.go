@@ -73,12 +73,15 @@ resource "p0_aws_cloudwatch_logs" "test" {
 }
 
 func (d logSourceTestInstall) projectStaged() string {
+	hostProjectId := ""
+	if d.hostProjectId != "" {
+		hostProjectId = fmt.Sprintf("\n  host_project_id = %q", d.hostProjectId)
+	}
 	return fmt.Sprintf(`
 resource "p0_gcp_cloud_logging_staged" "test" {
-  project_id      = %q
-  host_project_id = %q
+  project_id = %q%s
 }
-`, d.projectId, d.hostProjectId)
+`, d.projectId, hostProjectId)
 }
 
 func (d logSourceTestInstall) project() string {
@@ -388,6 +391,71 @@ func TestGcpCloudLoggingFinishedFromStage(t *testing.T) {
 					resource.TestCheckResourceAttr("p0_gcp_organization_cloud_logging.test", "connector_service_uri", logSourceServiceUri(fakeItemKey{"gcp-cloud-logging", "organization", "_"})),
 					resource.TestCheckResourceAttr("p0_gcp_organization_cloud_logging.test", "state", "installed"),
 				),
+			},
+		},
+	})
+}
+
+// A project log source without a host project runs its connector in its own
+// project, and P0 stores no host project for it.
+func TestGcpCloudLoggingWithoutHostProject(t *testing.T) {
+	f := newLogSourceFake(t)
+	d := logSourceTestDefaults
+	d.hostProjectId = ""
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             checkLogSourcesDestroyed(f.client()),
+		Steps: []resource.TestStep{
+			{
+				Config: f.providerConfig() + d.project(),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckNoResourceAttr("p0_gcp_cloud_logging_staged.test", "host_project_id"),
+					resource.TestCheckNoResourceAttr("p0_gcp_cloud_logging.test", "host_project_id"),
+					resource.TestCheckResourceAttr("p0_gcp_cloud_logging.test", "state", "installed"),
+					resource.TestCheckResourceAttr("p0_gcp_cloud_logging.test", "connector_service_account", fmt.Sprintf("p0-logs-%s@%s.iam.gserviceaccount.com", d.projectId, d.projectId)),
+					func(*terraform.State) error {
+						if item := f.item("gcp-cloud-logging", "project", d.projectId); item["hostProjectId"] != nil {
+							return fmt.Errorf("P0 has the log source %v, want no host project", item)
+						}
+						return nil
+					},
+				),
+			},
+			{
+				Config:                               f.providerConfig() + d.project(),
+				ResourceName:                         "p0_gcp_cloud_logging.test",
+				ImportState:                          true,
+				ImportStateId:                        d.projectId,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "project_id",
+			},
+		},
+	})
+}
+
+// P0 fixes the connector's project when it stages a log source, so changing the
+// host project replaces the log source.
+func TestGcpCloudLoggingHostProjectReplaces(t *testing.T) {
+	f := newLogSourceFake(t)
+	d := logSourceTestDefaults
+	moved := d
+	moved.hostProjectId = "other-connectors"
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy:             checkLogSourcesDestroyed(f.client()),
+		Steps: []resource.TestStep{
+			{Config: f.providerConfig() + d.project()},
+			{
+				Config: f.providerConfig() + moved.project(),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction("p0_gcp_cloud_logging_staged.test", plancheck.ResourceActionReplace),
+						plancheck.ExpectResourceAction("p0_gcp_cloud_logging.test", plancheck.ResourceActionReplace),
+					},
+				},
+				Check: resource.TestCheckResourceAttr("p0_gcp_cloud_logging.test", "host_project_id", moved.hostProjectId),
 			},
 		},
 	})

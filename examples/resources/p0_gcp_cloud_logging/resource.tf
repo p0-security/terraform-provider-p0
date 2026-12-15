@@ -8,7 +8,7 @@
 # its Cloud Run service -> roles/run.invoker and roles/run.viewer for P0's
 # service account -> p0_gcp_cloud_logging.
 #
-# The host project needs the Service Usage API enabled. Cloud Run pulls the
+# The project needs the Service Usage API enabled. Cloud Run pulls the
 # connector image from Docker Hub; Terraform checks its digest there on every
 # plan.
 
@@ -26,20 +26,20 @@ terraform {
       source  = "kreuzwerker/docker"
       version = ">= 3.3, < 5.0"
     }
-    # 0.98.0 added the log-source resources.
+    # host_project_id can be left out in versions after 0.107.0.
     p0 = {
       source  = "p0-security/p0"
-      version = ">= 0.98.0"
+      version = "> 0.107.0"
     }
   }
 }
 
 locals {
-  # The project whose Cloud Audit Logs P0 reads.
+  # The project whose Cloud Audit Logs P0 reads, and where the connector runs. To
+  # run the connector in another project, set host_project_id to it on both
+  # p0_gcp_cloud_logging resources, and deploy everything but the log viewer
+  # binding there.
   project_id = "my-project-123"
-  # The project the connector runs in. It can run the connectors of several
-  # projects.
-  host_project_id = "my-connector-project"
 
   # P0's connector image: its tag on Docker Hub, and the digest that tag must
   # resolve to. To update, take both from the latest version of this example in
@@ -52,8 +52,7 @@ locals {
 # Staging records the log source in P0, which answers with the connector's
 # service name, service account and region.
 resource "p0_gcp_cloud_logging_staged" "example" {
-  project_id      = local.project_id
-  host_project_id = local.host_project_id
+  project_id = local.project_id
 
   depends_on = [p0_gcp.example]
 }
@@ -85,7 +84,7 @@ data "docker_registry_image" "connector" {
 resource "google_project_service" "connector" {
   for_each = toset(["iam.googleapis.com", "run.googleapis.com"])
 
-  project            = local.host_project_id
+  project            = local.project_id
   service            = each.key
   disable_on_destroy = false
 }
@@ -93,7 +92,7 @@ resource "google_project_service" "connector" {
 # The identity the connector runs as: the service account P0 generated when it
 # staged the log source.
 resource "google_service_account" "connector" {
-  project      = local.host_project_id
+  project      = local.project_id
   account_id   = split("@", local.log_source.connector_service_account)[0]
   display_name = "P0 Google Cloud Logging connector"
 
@@ -110,7 +109,7 @@ resource "google_project_iam_member" "connector_log_viewer" {
 
 # No VPC access: the connector calls only Google's public APIs.
 resource "google_cloud_run_v2_service" "connector" {
-  project             = local.host_project_id
+  project             = local.project_id
   name                = local.log_source.connector_service_name
   location            = local.log_source.region
   deletion_protection = false
@@ -138,7 +137,7 @@ resource "google_cloud_run_v2_service" "connector" {
 
 # P0 invokes the connector as its own service account.
 resource "google_cloud_run_v2_service_iam_member" "p0_invoker" {
-  project  = local.host_project_id
+  project  = local.project_id
   location = google_cloud_run_v2_service.connector.location
   name     = google_cloud_run_v2_service.connector.name
   role     = "roles/run.invoker"
@@ -148,7 +147,7 @@ resource "google_cloud_run_v2_service_iam_member" "p0_invoker" {
 # P0 reads the service to find its URL when it installs. The invoker role can't
 # do this read.
 resource "google_cloud_run_v2_service_iam_member" "p0_viewer" {
-  project  = local.host_project_id
+  project  = local.project_id
   location = google_cloud_run_v2_service.connector.location
   name     = google_cloud_run_v2_service.connector.name
   role     = "roles/run.viewer"
@@ -159,8 +158,7 @@ resource "google_cloud_run_v2_service_iam_member" "p0_viewer" {
 # the project's Cloud Audit Logs. A new IAM binding can take a minute to take
 # effect, so if the first apply is denied access, apply again.
 resource "p0_gcp_cloud_logging" "example" {
-  project_id      = local.log_source.project_id
-  host_project_id = local.log_source.host_project_id
+  project_id = local.log_source.project_id
 
   depends_on = [
     google_project_iam_member.connector_log_viewer,
