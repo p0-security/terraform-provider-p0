@@ -29,7 +29,7 @@ func (*Organization) Metadata(_ context.Context, req resource.MetadataRequest, r
 }
 
 func (*Organization) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
-	attributes := connectorAttributes()
+	attributes := organizationAttributes()
 	attributes["connector_service_uri"] = logsource.GeneratedAttribute(connectorServiceUriDescription)
 	resp.Schema = schema.Schema{
 		MarkdownDescription: `A Google Cloud Logging log source installation for your whole Google Cloud organization: P0 reads the Cloud Audit Logs of every project in the organization that P0's Google Cloud integration is installed for.

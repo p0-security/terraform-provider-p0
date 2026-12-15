@@ -56,6 +56,18 @@ func FixedAttribute(description string, validators ...validator.String) schema.S
 	}
 }
 
+// FixedAttribute for a field that can be left out.
+func OptionalFixedAttribute(description string, validators ...validator.String) schema.StringAttribute {
+	return schema.StringAttribute{
+		Optional:            true,
+		MarkdownDescription: description,
+		Validators:          validators,
+		PlanModifiers: []planmodifier.String{
+			stringplanmodifier.RequiresReplace(),
+		},
+	}
+}
+
 // A string that P0 generates, and that stays as it is until the item is
 // replaced.
 func GeneratedAttribute(description string) schema.StringAttribute {

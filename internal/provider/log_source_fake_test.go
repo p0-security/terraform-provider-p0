@@ -110,6 +110,9 @@ func logSourceGenerated(key fakeItemKey, item map[string]any) map[string]any {
 			name = "org"
 		}
 		host, _ := item["hostProjectId"].(string)
+		if host == "" && key.component == "project" {
+			host = key.id
+		}
 		generated := map[string]any{
 			"connectorServiceName":    "p0-logs-" + name,
 			"connectorServiceAccount": fmt.Sprintf("p0-logs-%s@%s.iam.gserviceaccount.com", name, host),

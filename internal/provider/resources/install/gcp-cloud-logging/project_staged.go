@@ -31,7 +31,7 @@ func (*ProjectStaged) Schema(_ context.Context, _ resource.SchemaRequest, resp *
 	resp.Schema = schema.Schema{
 		MarkdownDescription: `A staged Google Cloud Logging log source for one project: P0 reads the project's Cloud Audit Logs, so that Access Logs can show what each request's access was used for.
 
-Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a ` + "`p0_gcp_cloud_logging`" + ` resource with the same ` + "`project_id`" + ` to complete the installation. See the ` + "`p0_gcp_cloud_logging`" + ` example for the whole chain.
+Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a ` + "`p0_gcp_cloud_logging`" + ` resource with the same ` + "`project_id`" + `, and ` + "`host_project_id`" + ` if you set it, to complete the installation. See the ` + "`p0_gcp_cloud_logging`" + ` example for the whole chain.
 
 ` + prerequisiteNote + `
 

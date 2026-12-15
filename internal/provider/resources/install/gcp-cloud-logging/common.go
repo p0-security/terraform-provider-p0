@@ -37,10 +37,6 @@ const prerequisiteNote = `**Prerequisite:** P0's Google Cloud integration must b
 // The attributes that both components' items have, before P0 installs them.
 func connectorAttributes() map[string]schema.Attribute {
 	return map[string]schema.Attribute{
-		"host_project_id": logsource.FixedAttribute(
-			"The Google Cloud project that the connector runs in, on Cloud Run",
-			projectIdValidator(),
-		),
 		"connector_service_name":    logsource.GeneratedAttribute("The name of the connector's Cloud Run service, which P0 generates when it stages the log source"),
 		"connector_service_account": logsource.GeneratedAttribute("The email of the service account that the connector runs as, in the host project, which P0 generates when it stages the log source"),
 		"region":                    logsource.GeneratedAttribute("The region that the connector's Cloud Run service runs in, which P0 chooses when it stages the log source"),
@@ -106,6 +102,20 @@ func projectAttributes() map[string]schema.Attribute {
 	attributes := connectorAttributes()
 	attributes["project_id"] = logsource.FixedAttribute(
 		"The Google Cloud project whose Cloud Audit Logs P0 reads",
+		projectIdValidator(),
+	)
+	attributes["host_project_id"] = logsource.OptionalFixedAttribute(
+		"The Google Cloud project that the connector runs in, on Cloud Run. Defaults to `project_id`",
+		projectIdValidator(),
+	)
+	return attributes
+}
+
+// The attributes of both organization resources, before P0 installs the item.
+func organizationAttributes() map[string]schema.Attribute {
+	attributes := connectorAttributes()
+	attributes["host_project_id"] = logsource.FixedAttribute(
+		"The Google Cloud project that the connector runs in, on Cloud Run",
 		projectIdValidator(),
 	)
 	return attributes

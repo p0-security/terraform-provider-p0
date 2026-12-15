@@ -4,7 +4,7 @@ page_title: "p0_gcp_cloud_logging_staged Resource - p0"
 subcategory: ""
 description: |-
   A staged Google Cloud Logging log source for one project: P0 reads the project's Cloud Audit Logs, so that Access Logs can show what each request's access was used for.
-  Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a p0_gcp_cloud_logging resource with the same project_id to complete the installation. See the p0_gcp_cloud_logging example for the whole chain.
+  Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a p0_gcp_cloud_logging resource with the same project_id, and host_project_id if you set it, to complete the installation. See the p0_gcp_cloud_logging example for the whole chain.
   Prerequisite: P0's Google Cloud integration must be installed for your organization (see p0_gcp). P0 invokes the connector as that installation's service account.
   Note: Access Logs is in beta. P0 offers this resource only to organizations that have Access Logs turned on.
 ---
@@ -13,7 +13,7 @@ description: |-
 
 A staged Google Cloud Logging log source for one project: P0 reads the project's Cloud Audit Logs, so that Access Logs can show what each request's access was used for.
 
-Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a `p0_gcp_cloud_logging` resource with the same `project_id` to complete the installation. See the `p0_gcp_cloud_logging` example for the whole chain.
+Staging records the log source in P0, which answers with what the connector's Terraform needs: the connector's Cloud Run service name, its service account and its region. Deploy the connector with them, then create a `p0_gcp_cloud_logging` resource with the same `project_id`, and `host_project_id` if you set it, to complete the installation. See the `p0_gcp_cloud_logging` example for the whole chain.
 
 **Prerequisite:** P0's Google Cloud integration must be installed for your organization (see `p0_gcp`). P0 invokes the connector as that installation's service account.
 
@@ -22,13 +22,13 @@ Staging records the log source in P0, which answers with what the connector's Te
 ## Example Usage
 
 ```terraform
-# Staging tells P0 which project a log source reads and where its connector
-# runs. P0 answers with connector_service_name, connector_service_account and
-# region, which the connector's Terraform deploys with. Requires p0_gcp. See the
+# Staging tells P0 which project a log source reads. Its connector runs there
+# too, unless host_project_id names another project. P0 answers with
+# connector_service_name, connector_service_account and region, which the
+# connector's Terraform deploys with. Requires p0_gcp. See the
 # p0_gcp_cloud_logging example for the full chain.
 resource "p0_gcp_cloud_logging_staged" "example" {
-  project_id      = "my-project-123"
-  host_project_id = "my-connector-project"
+  project_id = "my-project-123"
 }
 ```
 
@@ -37,8 +37,11 @@ resource "p0_gcp_cloud_logging_staged" "example" {
 
 ### Required
 
-- `host_project_id` (String) The Google Cloud project that the connector runs in, on Cloud Run
 - `project_id` (String) The Google Cloud project whose Cloud Audit Logs P0 reads
+
+### Optional
+
+- `host_project_id` (String) The Google Cloud project that the connector runs in, on Cloud Run. Defaults to `project_id`
 
 ### Read-Only
 
