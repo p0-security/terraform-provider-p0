@@ -43,6 +43,8 @@ To compile the provider, run `go install`. This will build the provider and put 
 
 To generate or update documentation, run `go generate`.
 
+Before pushing, run `make check`. It runs the same golangci-lint and `go generate` checks as CI, with the same tool versions. To run it on every `git push`, run `make install-hooks` once.
+
 In order to run the full suite of Acceptance tests, run `make testacc`.
 
 _Note:_ Acceptance tests create real resources, and often cost money to run.

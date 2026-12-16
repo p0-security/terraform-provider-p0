@@ -1,0 +1,3 @@
+#!/bin/sh
+# Opt in with `make install-hooks`. Skip once with `git push --no-verify`.
+exec make check
