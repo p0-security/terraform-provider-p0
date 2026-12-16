@@ -186,6 +186,7 @@ Required:
 Required:
 
 - `type` (String) Determines trust requirements for access. If empty, access is disallowed. Except for 'deny', meeting any requirement is sufficient to grant access. Possible values:
+    - 'agent-owner': Access may be approved by the registered owner of the agent that made the request, for their own agent only, and only if the owner's own policies allow it
     - 'auto': Access is granted according to the requirements of the specified 'integration'
     - 'deny': Access is always denied
     - 'escalation': Access may be approved by on-call members of the specified services, who are paged when access is manually escalated by the requestor
