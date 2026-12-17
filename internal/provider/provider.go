@@ -82,6 +82,7 @@ import (
 	installredshiftai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/redshift-ai"
 	installsalesforceai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/salesforce-ai"
 	installservicenowai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/servicenow-ai"
+	installsharepointai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/sharepoint-ai"
 	installsnowflakeai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/snowflake-ai"
 	installssh "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/ssh"
 	installtableauai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/tableau-ai"
@@ -358,6 +359,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installsalesforceai.NewSalesforceAiOrg,
 		installservicenowai.NewServiceNowAiInstanceStaged,
 		installservicenowai.NewServiceNowAiInstance,
+		installsharepointai.NewSharePointAiConnectorStaged,
 		installsnowflakeai.NewSnowflakeAiCredentialStaged,
 		installsnowflakeai.NewSnowflakeAiCredential,
 		installtableauai.NewTableauAiCredentialStaged,
