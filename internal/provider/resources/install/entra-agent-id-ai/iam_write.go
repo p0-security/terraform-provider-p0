@@ -17,6 +17,7 @@ import (
 var _ resource.Resource = &EntraAgentIdAiIamWrite{}
 var _ resource.ResourceWithConfigure = &EntraAgentIdAiIamWrite{}
 var _ resource.ResourceWithImportState = &EntraAgentIdAiIamWrite{}
+var _ resource.ResourceWithModifyPlan = &EntraAgentIdAiIamWrite{}
 
 type EntraAgentIdAiIamWrite struct {
 	installer *common.Install
@@ -236,11 +237,48 @@ func (r *EntraAgentIdAiIamWrite) Read(ctx context.Context, req resource.ReadRequ
 	r.installer.Read(ctx, &resp.Diagnostics, &resp.State, &entraAgentIdAiIamWriteApi{}, &entraAgentIdAiIamWriteModel{})
 }
 
-// P0 checks the connector again on configure, so an update posts to configure alone:
-// a refused output then leaves the installed item, and this resource's state, as they
-// were.
+// Plans an update for an item that P0 hasn't installed, even when the configuration
+// hasn't changed, so that the next apply finishes the install. That covers an item
+// imported before P0 finished installing it, one that a failed apply left unfinished,
+// and one staged again when the staged resource was replaced. An installed item keeps
+// the framework's plan, which shows no difference while the configuration matches it.
+// As in AWS SSM (AI)'s install resources.
+func (*EntraAgentIdAiIamWrite) ModifyPlan(ctx context.Context, req resource.ModifyPlanRequest, resp *resource.ModifyPlanResponse) {
+	// Nothing is installed yet on create, and nothing is left to finish on destroy.
+	if req.State.Raw.IsNull() || req.Plan.Raw.IsNull() {
+		return
+	}
+
+	var state types.String
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("state"), &state)...)
+	if resp.Diagnostics.HasError() || state.ValueString() == common.StateInstalled {
+		return
+	}
+
+	// As in any update the framework plans, the state, which only P0 sets, is unknown
+	// until apply. Update takes it from P0's response, which has the item's new state.
+	resp.Diagnostics.Append(resp.Plan.SetAttribute(ctx, path.Root("state"), types.StringUnknown())...)
+}
+
+// Applies the plan from the step that P0 has the item at, so it also finishes an
+// install that ModifyPlan plans an update for. An item that P0 has verified, at
+// configure or installed, gets the configure step alone, which checks the connector
+// again. P0 saves nothing when the step fails, so a failed update leaves the item,
+// and the resource's state, as they were. Any other item, such as a staged one, is
+// verified first, as Create does.
 func (r *EntraAgentIdAiIamWrite) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
-	r.installer.UpsertFromConfigure(ctx, &resp.Diagnostics, &req.Plan, &resp.State, &entraAgentIdAiIamWriteApi{}, &entraAgentIdAiIamWriteModel{})
+	var state types.String
+	resp.Diagnostics.Append(req.State.GetAttribute(ctx, path.Root("state"), &state)...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
+
+	switch state.ValueString() {
+	case common.StateConfigure, common.StateInstalled:
+		r.installer.UpsertFromConfigure(ctx, &resp.Diagnostics, &req.Plan, &resp.State, &entraAgentIdAiIamWriteApi{}, &entraAgentIdAiIamWriteModel{})
+	default:
+		r.installer.UpsertFromStage(ctx, &resp.Diagnostics, &req.Plan, &resp.State, &entraAgentIdAiIamWriteApi{}, &entraAgentIdAiIamWriteModel{})
+	}
 }
 
 // Returns the item to the "stage" state rather than deleting it, so that the staged
