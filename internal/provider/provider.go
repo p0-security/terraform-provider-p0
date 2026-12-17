@@ -360,6 +360,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installservicenowai.NewServiceNowAiInstanceStaged,
 		installservicenowai.NewServiceNowAiInstance,
 		installsharepointai.NewSharePointAiConnectorStaged,
+		installsharepointai.NewSharePointAiConnector,
 		installsnowflakeai.NewSnowflakeAiCredentialStaged,
 		installsnowflakeai.NewSnowflakeAiCredential,
 		installtableauai.NewTableauAiCredentialStaged,
