@@ -337,6 +337,25 @@ resource "p0_sharepoint_ai_connector" "example" {
 	}
 }
 
+// An import ID goes into the URL path of the read that follows, so the provider
+// refuses one that isn't a directory ID before reading.
+func TestSharePointAiConnectorImportInvalidId(t *testing.T) {
+	f, _ := newSharePointFake(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:        sharePointConfig(f, sharePointConnectorClient),
+				ResourceName:  sharePointFinalAddress,
+				ImportState:   true,
+				ImportStateId: sharePointDirectory + "#x",
+				ExpectError:   regexp.MustCompile(`directory\s+\(tenant\)\s+ID\s+as\s+a\s+lowercase\s+GUID`),
+			},
+		},
+	})
+}
+
 // What TestAccSharePointAiConnector installs. P0 checks the install against a real
 // connector, so these name a directory where Microsoft Entra Agent ID (AI) is
 // installed and the SharePoint connector's Terraform, trusting that creator's service
