@@ -308,6 +308,43 @@ func TestEntraAgentIdAiStagedForceNew(t *testing.T) {
 	}
 }
 
+// Replacing the staged resource stages its item again, while the final resource
+// still holds "installed". The next plan updates the final resource, and that
+// apply verifies and configures the item again.
+func TestEntraAgentIdAiFinishedAfterStagedReplaced(t *testing.T) {
+	f, _ := newEntraAgentIdAiFake(t)
+	moved := strings.Replace(entraAgentIdAiConfig(f, agentIdInstalledOutputs), `region          = "eastus"`, `region          = "westus"`, 1)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: entraAgentIdAiConfig(f, agentIdInstalledOutputs)},
+			{
+				Config:             moved,
+				ExpectNonEmptyPlan: true,
+			},
+			{
+				Config: moved,
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(agentIdFinalAddress, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(agentIdFinalAddress, "state", "installed"),
+					func(*terraform.State) error {
+						item := f.item("entra-agent-id-ai", "iam-write", agentIdDirectory)
+						if item == nil || item["state"] != "installed" || item["region"] != "westus" {
+							return fmt.Errorf("P0 item was not installed again in the new region: %v", item)
+						}
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
 // Destroying only the final resource returns its item to "stage", so the staged
 // resource still owns it.
 func TestEntraAgentIdAiRollback(t *testing.T) {
