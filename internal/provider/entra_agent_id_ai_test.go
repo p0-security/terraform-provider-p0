@@ -174,6 +174,25 @@ func TestEntraAgentIdAiNotOffered(t *testing.T) {
 	})
 }
 
+// An import ID goes into the URL path of the read that follows, so the provider
+// refuses one that isn't a directory ID before reading.
+func TestEntraAgentIdAiStagedImportInvalidId(t *testing.T) {
+	f, _ := newEntraAgentIdAiFake(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:        entraAgentIdAiStagedConfig(f),
+				ResourceName:  agentIdStagedAddress,
+				ImportState:   true,
+				ImportStateId: agentIdDirectory + "#x",
+				ExpectError:   regexp.MustCompile(`directory\s+\(tenant\)\s+ID\s+as\s+a\s+lowercase\s+GUID`),
+			},
+		},
+	})
+}
+
 func TestEntraAgentIdAiStagedValidation(t *testing.T) {
 	for _, tc := range []struct {
 		name, directory, subscription, region, error string
