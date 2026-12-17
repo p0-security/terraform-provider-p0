@@ -171,3 +171,25 @@ resource "p0_access_policy" "jira_ticket" {
     type = "p0"
   }]
 }
+
+# The owner of an agent approves its requests for AWS SSM (AI) commands. Anything
+# else goes to P0's security reviewers.
+resource "p0_access_policy" "agent_owner_ssm" {
+  name = "agent-owner-ssm"
+  requestor = {
+    type = "agentic"
+    agent = {
+      type      = "agent-client"
+      client_id = "my-agent-client"
+    }
+  }
+  resource = {
+    type    = "integration"
+    service = "aws-ssm-ai"
+  }
+  approval = [{
+    type = "agent-owner"
+    }, {
+    type = "p0"
+  }]
+}

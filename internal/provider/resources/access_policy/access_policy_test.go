@@ -633,6 +633,28 @@ func TestApprovalTicketRoundTrip(t *testing.T) {
 	}
 }
 
+func TestApprovalAgentOwnerRoundTrip(t *testing.T) {
+	name := "example"
+	model := AccessPolicyModelV5{
+		Name:      &name,
+		Requestor: &RequestorModelV5{Type: "any"},
+		Resource:  &ResourceModel{Type: "any"},
+		Approval:  []ApprovalModelV4{{Type: "agent-owner"}},
+	}
+
+	wire := toJson(model)
+	encoded, err := json.Marshal(wire.Approval[0])
+	if err != nil {
+		t.Fatalf("marshaling approval failed: %v", err)
+	}
+	if !strings.Contains(string(encoded), `"type":"agent-owner"`) {
+		t.Errorf("approval JSON = %s; want type agent-owner", encoded)
+	}
+	if got := toModel(wire).Approval[0].Type; got != "agent-owner" {
+		t.Errorf("Type = %q; want agent-owner", got)
+	}
+}
+
 // State saved at schema version 5 before `namespace` and `fields` existed
 // decodes with both null, so adding them needs no version bump.
 func TestDecodeStateWithoutTicketAttributes(t *testing.T) {
