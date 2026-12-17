@@ -7,6 +7,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 	"github.com/p0-security/terraform-provider-p0/internal"
 	"github.com/p0-security/terraform-provider-p0/internal/common"
@@ -152,5 +153,18 @@ func (r *SharePointAiConnectorStaged) Delete(ctx context.Context, req resource.D
 }
 
 func (r *SharePointAiConnectorStaged) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	// The read that follows an import puts the ID in a URL path, where `12#34` reads
+	// the item `12`, and the provider's client crashes on a path that doesn't parse,
+	// such as one with `12%zz`. So the ID gets the configuration's directory_id check
+	// first.
+	result := &validator.StringResponse{}
+	guidValidator("directory (tenant) ID").ValidateString(ctx, validator.StringRequest{
+		Path:        path.Root("directory_id"),
+		ConfigValue: types.StringValue(req.ID),
+	}, result)
+	resp.Diagnostics.Append(result.Diagnostics...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	resource.ImportStatePassthroughID(ctx, path.Root("directory_id"), req, resp)
 }
