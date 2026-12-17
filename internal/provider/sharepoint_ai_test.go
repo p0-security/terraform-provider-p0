@@ -3,6 +3,7 @@ package provider
 import (
 	"fmt"
 	"net/http"
+	"os"
 	"reflect"
 	"regexp"
 	"strings"
@@ -19,6 +20,12 @@ const (
 	sharePointConnectorName = "p0-sharepoint-ai"
 )
 
+const (
+	sharePointConnectorClient = "00000000-0000-0000-0000-0000000000a1"
+	sharePointFinalAddress    = "p0_sharepoint_ai_connector.example"
+	sharePointConnectorUri    = "https://p0-sharepoint-ai.example.eastus.azurecontainerapps.io"
+)
+
 var sharePointContainerApp = "/subscriptions/" + sharePointSubscription + "/resourceGroups/p0-entra-agent-id-ai/providers/Microsoft.App/containerApps/" + sharePointConnectorName
 
 func sharePointStagedConfig(f *fakeP0) string {
@@ -27,6 +34,17 @@ resource "p0_sharepoint_ai_connector_staged" "example" {
   directory_id = %q
 }
 `, sharePointDirectory)
+}
+
+// The staged and final SharePoint connector resources, as a customer's Terraform
+// installs them.
+func sharePointConfig(f *fakeP0, connectorClientId string) string {
+	return sharePointStagedConfig(f) + fmt.Sprintf(`
+resource "p0_sharepoint_ai_connector" "example" {
+  directory_id        = p0_sharepoint_ai_connector_staged.example.directory_id
+  connector_client_id = %q
+}
+`, connectorClientId)
 }
 
 // Answers as the app's sharepoint-ai installer does. The item has no service account:
@@ -48,6 +66,10 @@ func newSharePointFake(t *testing.T) (*fakeP0, *[]fakeStep) {
 		if item["state"] == "stage" {
 			item["connectorName"] = sharePointConnectorName
 			item["containerAppResourceId"] = sharePointContainerApp
+		}
+		// The configurer reads the connector's URL.
+		if item["state"] == "installed" {
+			item["connectorServiceUri"] = sharePointConnectorUri
 		}
 	}
 	f.refuse = func(step fakeStep, items map[fakeItemKey]map[string]any) (int, string) {
@@ -113,6 +135,98 @@ func TestSharePointAiConnectorStaged(t *testing.T) {
 				ImportStateId:                        sharePointDirectory,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "directory_id",
+			},
+		},
+	})
+}
+
+func TestSharePointAiConnector(t *testing.T) {
+	f, steps := newSharePointFake(t)
+	connectorBody := map[string]any{"connectorClientId": sharePointConnectorClient}
+	newClient := "00000000-0000-0000-0000-0000000000a2"
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		CheckDestroy: func(*terraform.State) error {
+			if item := f.item("sharepoint-ai", "connector", sharePointDirectory); item != nil {
+				return fmt.Errorf("the item was not removed from P0: %v", item)
+			}
+			return nil
+		},
+		Steps: []resource.TestStep{
+			// The framework re-plans after the step and fails on a non-empty plan, so this
+			// also checks that the fields P0 generates leave no diff.
+			{
+				Config: sharePointConfig(f, sharePointConnectorClient),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "state", "installed"),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "connector_client_id", sharePointConnectorClient),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "connector_name", sharePointConnectorName),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "container_app_resource_id", sharePointContainerApp),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "connector_service_uri", sharePointConnectorUri),
+					func(*terraform.State) error {
+						// After the staged resource's write, every write carries the client ID
+						// alone.
+						stages := sharePointBodies(*steps, "stage")
+						if len(stages) != 2 || !reflect.DeepEqual(stages[1], connectorBody) {
+							return fmt.Errorf("unexpected stage bodies: %v", stages)
+						}
+						for _, state := range []string{"configure", "installed"} {
+							if bodies := sharePointBodies(*steps, state); len(bodies) != 1 || !reflect.DeepEqual(bodies[0], connectorBody) {
+								return fmt.Errorf("unexpected bodies moving the item to %s: %v", state, bodies)
+							}
+						}
+						return nil
+					},
+				),
+			},
+			{
+				ResourceName:                         sharePointFinalAddress,
+				ImportState:                          true,
+				ImportStateId:                        sharePointDirectory,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "directory_id",
+			},
+			// A new client ID updates the installed item with the configure step alone.
+			{
+				PreConfig: func() { *steps = nil },
+				Config:    sharePointConfig(f, newClient),
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "connector_client_id", newClient),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "state", "installed"),
+					func(*terraform.State) error {
+						only := *steps
+						if len(only) != 1 || only[0].key.integration != "sharepoint-ai" || only[0].nextState != "installed" || !reflect.DeepEqual(only[0].body, map[string]any{"connectorClientId": newClient}) {
+							return fmt.Errorf("expected one configure step with the new client ID, got %v", only)
+						}
+						return nil
+					},
+				),
+			},
+		},
+	})
+}
+
+// Destroying only the final resource returns its item to "stage", so the staged
+// resource still owns it.
+func TestSharePointAiConnectorRollback(t *testing.T) {
+	f, _ := newSharePointFake(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: sharePointConfig(f, sharePointConnectorClient),
+			},
+			{
+				Config: sharePointStagedConfig(f),
+				Check: func(*terraform.State) error {
+					item := f.item("sharepoint-ai", "connector", sharePointDirectory)
+					if item == nil || item["state"] != "stage" || item["connectorName"] != sharePointConnectorName {
+						return fmt.Errorf("P0 item was not returned to stage: %v", item)
+					}
+					return nil
+				},
 			},
 		},
 	})
@@ -189,4 +303,103 @@ resource "p0_sharepoint_ai_connector_staged" "example" {
 			})
 		})
 	}
+}
+
+func TestSharePointAiConnectorValidation(t *testing.T) {
+	for _, tc := range []struct {
+		name, directory, connectorClient, error string
+	}{
+		{"uppercase connector client", sharePointDirectory, strings.ToUpper("000000a1-0000-0000-0000-0000000000a1"), "connector client ID as a lowercase GUID"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			f, _ := newSharePointFake(t)
+			resource.UnitTest(t, resource.TestCase{
+				ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+				Steps: []resource.TestStep{
+					{
+						Config: providerConfig(f) + fmt.Sprintf(`
+resource "p0_sharepoint_ai_connector_staged" "example" {
+  directory_id = %q
+}
+
+resource "p0_sharepoint_ai_connector" "example" {
+  directory_id        = %q
+  connector_client_id = %q
+}
+`, tc.directory, tc.directory, tc.connectorClient),
+						PlanOnly: true,
+						// Terraform wraps the message, so any whitespace matches a space.
+						ExpectError: regexp.MustCompile(strings.ReplaceAll(tc.error, " ", `\s+`)),
+					},
+				},
+			})
+		})
+	}
+}
+
+// What TestAccSharePointAiConnector installs. P0 checks the install against a real
+// connector, so these name a directory where Microsoft Entra Agent ID (AI) is
+// installed and the SharePoint connector's Terraform, trusting that creator's service
+// account, is applied.
+var sharePointAccEnv = []string{
+	"P0_SHAREPOINT_AI_DIRECTORY_ID",
+	"P0_SHAREPOINT_AI_CONNECTOR_CLIENT_ID",
+}
+
+// Installs the SharePoint connector into a real P0 organization, then imports it
+// back. The organization must be in an environment that offers the component, the
+// Microsoft Entra Agent ID (AI) must be installed for the directory, and the connector
+// must already be deployed and trust the creator's service account.
+func TestAccSharePointAiConnector(t *testing.T) {
+	missing := []string{}
+	for _, name := range append([]string{"TF_ACC", "P0_ORG", "P0_API_TOKEN"}, sharePointAccEnv...) {
+		if os.Getenv(name) == "" {
+			missing = append(missing, name)
+		}
+	}
+	if len(missing) > 0 {
+		t.Skipf("Set %s to run the Microsoft SharePoint (AI) connector acceptance test", strings.Join(missing, ", "))
+	}
+
+	host := os.Getenv("P0_HOST")
+	if host == "" {
+		host = "https://api.p0.app"
+	}
+	config := fmt.Sprintf(`
+provider "p0" {
+  org  = %q
+  host = %q
+}
+
+resource "p0_sharepoint_ai_connector_staged" "example" {
+  directory_id = %q
+}
+
+resource "p0_sharepoint_ai_connector" "example" {
+  directory_id        = p0_sharepoint_ai_connector_staged.example.directory_id
+  connector_client_id = %q
+}
+`, os.Getenv("P0_ORG"), host,
+		os.Getenv("P0_SHAREPOINT_AI_DIRECTORY_ID"),
+		os.Getenv("P0_SHAREPOINT_AI_CONNECTOR_CLIENT_ID"))
+
+	resource.Test(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config: config,
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "state", "installed"),
+					resource.TestMatchResourceAttr(sharePointFinalAddress, "connector_service_uri", regexp.MustCompile(`^https://`)),
+				),
+			},
+			{
+				ResourceName:                         sharePointFinalAddress,
+				ImportState:                          true,
+				ImportStateId:                        os.Getenv("P0_SHAREPOINT_AI_DIRECTORY_ID"),
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "directory_id",
+			},
+		},
+	})
 }
