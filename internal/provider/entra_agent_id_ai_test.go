@@ -508,6 +508,25 @@ func TestEntraAgentIdAiValidation(t *testing.T) {
 	}
 }
 
+// An import ID goes into the URL path of the read that follows, so the provider
+// refuses one that isn't a directory ID before reading.
+func TestEntraAgentIdAiImportInvalidId(t *testing.T) {
+	f, _ := newEntraAgentIdAiFake(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{
+				Config:        entraAgentIdAiConfig(f, agentIdInstalledOutputs),
+				ResourceName:  agentIdFinalAddress,
+				ImportState:   true,
+				ImportStateId: agentIdDirectory + "#x",
+				ExpectError:   regexp.MustCompile(`directory\s+\(tenant\)\s+ID\s+as\s+a\s+lowercase\s+GUID`),
+			},
+		},
+	})
+}
+
 // What TestAccEntraAgentIdAi installs. P0 checks the install against a real
 // connector, so these name a directory where the install's Terraform, rendered for the
 // service account P0 picks for it, is applied, and its outputs.
