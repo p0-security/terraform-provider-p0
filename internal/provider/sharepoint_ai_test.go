@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
+	"github.com/hashicorp/terraform-plugin-testing/plancheck"
 	"github.com/hashicorp/terraform-plugin-testing/terraform"
 )
 
@@ -227,6 +228,38 @@ func TestSharePointAiConnectorRollback(t *testing.T) {
 					}
 					return nil
 				},
+			},
+		},
+	})
+}
+
+// A final resource imported while P0 has the item at "stage" holds that state, so
+// the next plan updates it, and that apply verifies and configures the item.
+func TestSharePointAiConnectorFinishedFromStage(t *testing.T) {
+	f, _ := newSharePointFake(t)
+
+	resource.UnitTest(t, resource.TestCase{
+		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		Steps: []resource.TestStep{
+			{Config: sharePointStagedConfig(f)},
+			{
+				Config:             sharePointConfig(f, sharePointConnectorClient),
+				ResourceName:       sharePointFinalAddress,
+				ImportState:        true,
+				ImportStateId:      sharePointDirectory,
+				ImportStatePersist: true,
+			},
+			{
+				Config: sharePointConfig(f, sharePointConnectorClient),
+				ConfigPlanChecks: resource.ConfigPlanChecks{
+					PreApply: []plancheck.PlanCheck{
+						plancheck.ExpectResourceAction(sharePointFinalAddress, plancheck.ResourceActionUpdate),
+					},
+				},
+				Check: resource.ComposeAggregateTestCheckFunc(
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "state", "installed"),
+					resource.TestCheckResourceAttr(sharePointFinalAddress, "connector_service_uri", sharePointConnectorUri),
+				),
 			},
 		},
 	})
