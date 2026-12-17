@@ -250,5 +250,18 @@ func (r *EntraAgentIdAiIamWrite) Delete(ctx context.Context, req resource.Delete
 }
 
 func (r *EntraAgentIdAiIamWrite) ImportState(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
+	// The read that follows an import puts the ID in a URL path, where `12#34` reads
+	// the item `12`, and the provider's client crashes on a path that doesn't parse,
+	// such as one with `12%zz`. So the ID gets the configuration's directory_id check
+	// first.
+	result := &validator.StringResponse{}
+	guidValidator("directory (tenant) ID").ValidateString(ctx, validator.StringRequest{
+		Path:        path.Root("directory_id"),
+		ConfigValue: types.StringValue(req.ID),
+	}, result)
+	resp.Diagnostics.Append(result.Diagnostics...)
+	if resp.Diagnostics.HasError() {
+		return
+	}
 	resource.ImportStatePassthroughID(ctx, path.Root("directory_id"), req, resp)
 }
