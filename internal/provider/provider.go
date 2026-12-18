@@ -283,6 +283,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installgcpserviceaccount.NewGcpServiceAccountIamWriteStaged,
 		installgcpserviceaccount.NewGcpServiceAccountIamWrite,
 		installentraagentidai.NewEntraAgentIdAiIamWriteStaged,
+		installentraagentidai.NewEntraAgentIdAiIamWrite,
 		installgoogledriveai.NewGoogleDriveConnectorStaged,
 		installgoogledriveai.NewGoogleDriveConnector,
 		installgoogledriveai.NewGoogleDriveSharedDrive,
