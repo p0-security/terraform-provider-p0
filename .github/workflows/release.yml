@@ -17,17 +17,18 @@ jobs:
   goreleaser:
     runs-on: ubuntu-latest
     steps:
-      - name: Fail if a release for this tag exists
+      - name: Fail if a release for this tag has files or is a draft
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
-          # Drafts are listed too. A failed run leaves a draft that must be deleted by hand before a retry.
-          existing=$(gh api --paginate "repos/${GH_REPO}/releases" --jq ".[] | select(.tag_name == \"${TAG}\") | .id")
+          # A published release with no files is the UI "Publish release" flow, so it passes.
+          existing=$(gh api --paginate "repos/${GH_REPO}/releases" \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | select(.draft or (.assets | length > 0)) | .id")
           if [ -n "${existing}" ]; then
-            echo "A release for ${TAG} already exists, refusing to release it again." >&2
+            echo "A release for ${TAG} already has files or a leftover draft. Delete the draft by hand to retry. Never re-release a shipped version." >&2
             exit 1
           fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -57,4 +58,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           TAG: ${{ github.ref_name }}
-        run: gh release edit "${TAG}" --draft=false
+        run: |
+          set -euo pipefail
+          # GoReleaser keeps an already published release as is, so only undraft a draft.
+          draft_id=$(gh api --paginate "repos/${GH_REPO}/releases" \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | select(.draft) | .id")
+          if [ -n "${draft_id}" ]; then
+            gh api -X PATCH "repos/${GH_REPO}/releases/${draft_id}" -F draft=false
+          fi
