@@ -17,6 +17,20 @@ jobs:
   goreleaser:
     runs-on: ubuntu-latest
     steps:
+      - name: Fail if a release for this tag has files or is a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # A published release with no files is the UI "Publish release" flow, so it passes.
+          existing=$(gh api --paginate "repos/${GH_REPO}/releases" \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | select(.draft or (.assets | length > 0)) | .id")
+          if [ -n "${existing}" ]; then
+            echo "A release for ${TAG} already has files or a leftover draft. Delete the draft by hand to retry. Never re-release a shipped version." >&2
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # Allow goreleaser to access older tag information.
@@ -39,3 +53,16 @@ jobs:
           # GitHub sets the GITHUB_TOKEN secret automatically.
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          # GoReleaser keeps an already published release as is, so only undraft a draft.
+          draft_id=$(gh api --paginate "repos/${GH_REPO}/releases" \
+            --jq ".[] | select(.tag_name == \"${TAG}\") | select(.draft) | .id")
+          if [ -n "${draft_id}" ]; then
+            gh api -X PATCH "repos/${GH_REPO}/releases/${draft_id}" -F draft=false
+          fi
