@@ -317,7 +317,7 @@ func isNilRequestBody(requestJson any) bool {
 	}
 	v := reflect.ValueOf(requestJson)
 	switch v.Kind() {
-	case reflect.Ptr, reflect.Map, reflect.Slice, reflect.Interface, reflect.Func, reflect.Chan:
+	case reflect.Pointer, reflect.Map, reflect.Slice, reflect.Interface, reflect.Func, reflect.Chan:
 		return v.IsNil()
 	default:
 		return false

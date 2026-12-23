@@ -40,3 +40,4 @@ examples/provider-*
 
 # Binary from go build
 terraform-provider-p0
+/p0-terraform-provider
