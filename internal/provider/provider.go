@@ -45,6 +45,7 @@ import (
 	installdatadogai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/datadog-ai"
 	installdocker "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/docker"
 	installdynamodbai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/dynamodb-ai"
+	installentraagentidai "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-agent-id-ai"
 	installentraid "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id"
 	installentraidawsiamfederation "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/entra-id-aws-iam-federation"
 	installfiletransfer "github.com/p0-security/terraform-provider-p0/internal/provider/resources/install/file_transfer"
@@ -281,6 +282,8 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installgcpcloudsql.NewGcpCloudSqlIamWrite,
 		installgcpserviceaccount.NewGcpServiceAccountIamWriteStaged,
 		installgcpserviceaccount.NewGcpServiceAccountIamWrite,
+		installentraagentidai.NewEntraAgentIdAiIamWriteStaged,
+		installentraagentidai.NewEntraAgentIdAiIamWrite,
 		installgoogledriveai.NewGoogleDriveConnectorStaged,
 		installgoogledriveai.NewGoogleDriveConnector,
 		installgoogledriveai.NewGoogleDriveSharedDrive,
