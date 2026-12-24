@@ -392,6 +392,7 @@ func (p *P0Provider) Resources(ctx context.Context) []func() resource.Resource {
 		installaigateway.NewGatewayStaged,
 		installaigateway.NewGateway,
 		installaigateway.NewServer,
+		installaigateway.NewHttpProxy,
 		installaigateway.NewLogProvider,
 		installaigateway.NewLogProviderLink,
 		installidentityprovider.NewIdentityProvider,
